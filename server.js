@@ -17,18 +17,38 @@ const R36 = ['6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 const R52 = ['2', '3', '4', '5'].concat(R36);
 const POINTS = { J: 2, Q: 20, K: 4, A: 11 };
 const BOTS = ['Anvar', 'Dilnoza', 'Sardor', 'Malika', 'Jasur'];
-const MIME = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.js': 'text/javascript', '.css': 'text/css' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json' };
 
 /* ---------- storage ---------- */
 let users = {};
-try { users = JSON.parse(fs.readFileSync(USERS_FILE, 'utf8')); } catch (e) {}
+let pool = null;          // Postgres when DATABASE_URL is set, otherwise data/users.json
+const snap = {};          // login -> last JSON written to the database
+async function loadUsers() {
+  const url = process.env.DATABASE_URL;
+  if (!url) { try { users = JSON.parse(fs.readFileSync(USERS_FILE, 'utf8')); } catch (e) {} return; }
+  const { Pool } = require('pg');
+  pool = new Pool({ connectionString: url, max: 3, ssl: /render\.com/.test(url) ? { rejectUnauthorized: false } : false });
+  await pool.query('CREATE TABLE IF NOT EXISTS users (login text PRIMARY KEY, data jsonb NOT NULL)');
+  const r = await pool.query('SELECT login, data FROM users');
+  r.rows.forEach(x => { users[x.login] = x.data; snap[x.login] = JSON.stringify(x.data); });
+  console.log('Postgres: ' + r.rows.length + ' users loaded');
+}
 let saveT = null;
 function saveUsers() {
   clearTimeout(saveT);
-  saveT = setTimeout(() => { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(USERS_FILE, JSON.stringify(users)); }, 200);
+  saveT = setTimeout(() => {
+    if (!pool) { fs.mkdirSync(DATA, { recursive: true }); return fs.writeFileSync(USERS_FILE, JSON.stringify(users)); }
+    for (const l in users) {
+      const j = JSON.stringify(users[l]);
+      if (snap[l] === j) continue;
+      snap[l] = j;
+      pool.query('INSERT INTO users (login, data) VALUES ($1, $2) ON CONFLICT (login) DO UPDATE SET data = $2', [l, j])
+        .catch(e => { delete snap[l]; console.error('db save', e.message); });
+    }
+  }, 200);
 }
 const hashPw = (pw, salt) => crypto.scryptSync(pw, salt, 32).toString('hex');
-const tokens = new Map();   // token -> login
+const sha = x => crypto.createHash('sha256').update(String(x)).digest('hex');   // only a hash of the session token is stored
 const online = new Map();   // login -> ws
 const rooms = new Map();    // id -> room
 let roomSeq = 1;
@@ -39,7 +59,7 @@ const server = http.createServer((req, res) => {
   if (p === '/healthz') { res.writeHead(200); return res.end('ok'); }
   if (p === '/') p = '/index.html';
   const file = path.normalize(path.join(ROOT, p));
-  const ok = file === path.join(ROOT, 'index.html') || file.startsWith(path.join(ROOT, 'assets') + path.sep);
+  const ok = ['index.html', 'manifest.webmanifest', 'sw.js'].some(f => file === path.join(ROOT, f)) || file.startsWith(path.join(ROOT, 'assets') + path.sep);
   if (!ok || !fs.existsSync(file)) { res.writeHead(404); return res.end('Not found'); }
   res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
   fs.createReadStream(file).pipe(res);
@@ -246,7 +266,7 @@ function enter(ws, login) {
   if (old && old !== ws) { send(old, { t: 'kick' }); leaveRoom(old); old.login = null; old.close(); }
   ws.login = login; online.set(login, ws);
   const token = crypto.randomBytes(24).toString('hex');
-  tokens.set(token, login);
+  users[login].tok = sha(token); saveUsers();
   send(ws, Object.assign(meInfo(login), { token }));
   send(ws, { t: 'rooms', list: roomList() });
   notifyFriends(login);
@@ -267,9 +287,9 @@ const H = {
     enter(ws, login);
   },
   auth(ws, m) {
-    const login = tokens.get(String(m.token));
-    if (!login || !users[login]) return send(ws, { t: 'noauth' });
-    tokens.delete(String(m.token)); enter(ws, login);
+    const h = sha(m.token), login = Object.keys(users).find(l => users[l].tok === h);
+    if (!login) return send(ws, { t: 'noauth' });
+    enter(ws, login);
   }
 };
 const A = {   // handlers that need a logged-in user
@@ -398,4 +418,4 @@ wss.on('connection', (ws, req) => {
   });
 });
 
-server.listen(PORT, () => console.log('Akopchila: http://localhost:' + PORT));
+loadUsers().catch(e => console.error('storage', e.message)).then(() => server.listen(PORT, () => console.log('Akopchila: http://localhost:' + PORT)));
