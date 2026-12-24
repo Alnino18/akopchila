@@ -103,7 +103,7 @@ function toRoom(r, o) { humans(r).forEach(s => send(online.get(s.login), o)); }
 function pushRoom(r) {
   r.seats.forEach((s, i) => {
     if (s.bot || !online.has(s.login)) return;
-    send(online.get(s.login), { t: 'room', id: r.id, host: r.host, opts: r.opts, lock: !!r.pass, state: r.state, you: i,
+    send(online.get(s.login), { t: 'room', id: r.id, code: r.code, host: r.host, opts: r.opts, lock: !!r.pass, state: r.state, you: i,
       seats: r.seats.map(x => ({ name: x.name, bot: x.bot, ava: x.ava, login: x.bot ? null : x.login })) });
   });
 }
@@ -280,6 +280,13 @@ function seatOf(ws) { const r = ws.room; return r ? r.seats.findIndex(s => !s.bo
 
 /* ---------- message handlers ---------- */
 const LOGIN_RE = /^[a-z0-9_]{3,16}$/;
+const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // no look-alikes (0/O, 1/I/L)
+function newCode() {
+  for (;;) {
+    let c = ''; for (const b of crypto.randomBytes(5)) c += CODE_ABC[b % CODE_ABC.length];
+    if (![...rooms.values()].some(r => r.code === c)) return c;
+  }
+}
 function enter(ws, login) {
   const old = online.get(login);
   if (old && old !== ws) { send(old, { t: 'kick' }); leaveRoom(old); old.login = null; old.close(); }
@@ -302,8 +309,15 @@ const H = {
   },
   login(ws, m) {
     const login = String(m.login || '').toLowerCase().replace(/^@/, ''), u = users[login];
-    if (!u || !crypto.timingSafeEqual(Buffer.from(u.hash, 'hex'), Buffer.from(hashPw(String(m.pass || ''), u.salt), 'hex'))) return err(ws, 'badAuth');
+    if (!u || !u.hash || !crypto.timingSafeEqual(Buffer.from(u.hash, 'hex'), Buffer.from(hashPw(String(m.pass || ''), u.salt), 'hex'))) return err(ws, 'badAuth');
     enter(ws, login);
+  },
+  guest(ws, m) {   // one-tap entry without a password; the device keeps the session token
+    if (ws.login) return;
+    let login = String(m.name || '').toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 16);
+    while (!LOGIN_RE.test(login) || users[login]) login = 'mehmon_' + crypto.randomBytes(2).toString('hex');
+    users[login] = { guest: true, friends: [], req: [] };
+    saveUsers(); enter(ws, login);
   },
   auth(ws, m) {
     const h = sha(m.token), login = Object.keys(users).find(l => users[l].tok === h);
@@ -317,17 +331,18 @@ const A = {   // handlers that need a logged-in user
     if (ws.room) return;
     const o = m.opts || {};
     const opts = { n: Math.min(6, Math.max(2, o.n | 0)), deck: o.deck === 72 ? 72 : 36, hand: Math.min(6, Math.max(4, o.hand | 0)), speed: o.speed === 'f' ? 'f' : 'n' };
-    const r = { id: roomSeq++, host: ws.login, opts, pass: String(m.pass || '').slice(0, 32), state: 'wait', game: null,
+    const r = { id: roomSeq++, code: newCode(), host: ws.login, opts, pass: String(m.pass || '').slice(0, 32), state: 'wait', game: null,
       seats: [{ login: ws.login, name: ws.login, bot: false, ava: avaOf(ws.login), score: 0, hand: [] }] };
     rooms.set(r.id, r); ws.room = r;
     pushRoom(r); pushRooms();
   },
   join(ws, m) {
     if (ws.room) return;
-    const r = rooms.get(m.id | 0);
+    const code = String(m.code || '').toUpperCase().trim();   // an invite link or code lets a friend in without the table password
+    const r = code ? [...rooms.values()].find(x => x.code === code) : rooms.get(m.id | 0);
     if (!r || r.state !== 'wait') return err(ws, 'noRoom');
     if (r.seats.length >= r.opts.n) return err(ws, 'full');
-    if (r.pass && r.pass !== String(m.pass || '') && !(r.invited && r.invited.has(ws.login))) return err(ws, 'badRoomPass');
+    if (!code && r.pass && r.pass !== String(m.pass || '') && !(r.invited && r.invited.has(ws.login))) return err(ws, 'badRoomPass');
     r.seats.push({ login: ws.login, name: ws.login, bot: false, ava: avaOf(ws.login), score: 0, hand: [] });
     ws.room = r;
     pushRoom(r); pushRooms();
@@ -420,7 +435,7 @@ wss.on('connection', (ws, req) => {
     if (++count > 40) return ws.close();
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     if (!m || typeof m.t !== 'string') return;
-    if (m.t === 'reg' || m.t === 'login') {
+    if (m.t === 'reg' || m.t === 'login' || m.t === 'guest') {
       const n = (tries.get(ip) || 0) + 1; tries.set(ip, n);
       if (n > 30) return err(ws, 'tooMany');
     }

@@ -969,7 +969,7 @@ if (P.bonus.last !== today()) ACT.bonus();
 <div id="inv"></div>
 <script>
 /* ================= online: accounts, rooms, friends, voice ================= */
-const ON = { ws: null, me: null, friends: [], req: [], rooms: [], room: null, you: 0, n: 1, show: false, view: '', rtc: {}, peers: [], mic: null, held: false };
+const ON = { ws: null, me: null, friends: [], req: [], rooms: [], room: null, you: 0, n: 1, show: false, view: '', rtc: {}, peers: [], mic: null, held: false, join: '' };
 const ERRS = {
   badLogin: ['Логин: 3–16 та лотин ҳарфи, рақам ёки _', 'Логин: 3–16 латинских букв, цифр или _'], badPass: ['Парол камида 4 белги', 'Пароль не короче 4 символов'],
   taken: ['Бу логин банд', 'Этот логин занят'], badAuth: ['Логин ёки парол нотўғри', 'Неверный логин или пароль'], noRoom: ['Стол топилмади', 'Стол не найден'],
@@ -983,7 +983,7 @@ function onlConnect() {
   const url = location.protocol.indexOf('http') === 0 ? (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws' : 'ws://localhost:3000/ws';
   let ws;
   try { ws = ON.ws = new WebSocket(url); } catch (e) { return; }
-  ws.onopen = () => { let tok = null; try { tok = localStorage.getItem('akopTok'); } catch (e) {} if (tok) onlSend({ t: 'auth', token: tok }); else onlView(); };
+  ws.onopen = () => { let tok = null; try { tok = localStorage.getItem('akopTok'); } catch (e) {} if (tok) onlSend({ t: 'auth', token: tok }); else if (ON.join) onlSend({ t: 'guest' }); else onlView(); };
   ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (NET[m.t]) NET[m.t](m); };
   ws.onclose = () => {
     if (ON.ws !== ws) return;
@@ -1025,7 +1025,9 @@ function onlView() {
   const title = L('Онлайн ўйин', 'Онлайн-игра');
   if (view === 'off') return modal(title, '<p>' + (ON.ws && ON.ws.readyState === 0 ? L('Серверга уланяпти…', 'Подключение к серверу…') :
     L('Серверга уланиб бўлмади. Серверни ишга туширинг (node server.js) ва ўйинни http://localhost:3000 орқали очинг.', 'Не удалось подключиться. Запустите сервер (node server.js) и откройте игру по адресу http://localhost:3000.')) + '</p>' + btn('online', '', L('Қайта уриниш', 'Повторить')));
-  if (view === 'auth') return modal(title, '<input class="inp" id="oLogin" placeholder="@login" maxlength="17" autocomplete="username"><input class="inp" id="oPass" type="password" placeholder="' + L('Парол', 'Пароль') + '" maxlength="64" autocomplete="current-password">' +
+  if (view === 'auth') return modal(title, '<input class="inp" id="oName" placeholder="' + L('Исмингиз (лотинча, ихтиёрий)', 'Ваше имя (латиницей, необязательно)') + '" maxlength="16">' +
+    '<div style="margin-top:8px">' + btn('onGuest', '', L('⚡ Паролсиз кириш', '⚡ Войти без пароля')) + '</div>' +
+    '<h3>' + L('Ёки аккаунт билан', 'Или с аккаунтом') + '</h3><input class="inp" id="oLogin" placeholder="@login" maxlength="17" autocomplete="username"><input class="inp" id="oPass" type="password" placeholder="' + L('Парол', 'Пароль') + '" maxlength="64" autocomplete="current-password">' +
     '<div style="display:flex;gap:8px;margin-top:8px">' + btn('onLogin', '', L('Кириш', 'Войти')) + btn('onReg', '', L('Рўйхатдан ўтиш', 'Регистрация')) + '</div>');
   const friends = inRoom => '<h3>' + L('Дўстлар', 'Друзья') + '</h3>' +
     ON.req.map(f => '<div class="li"><span>@' + esc(f) + ' ' + L('дўст бўлмоқчи', 'хочет дружить') + '</span>' + btn('onOk', esc(f), L('Қабул', 'Принять')) + '</div>').join('') +
@@ -1034,11 +1036,13 @@ function onlView() {
   if (view === 'room') {
     const r = ON.room, host = r.host === ON.me;
     return modal(L('Стол №', 'Стол №') + r.id + (r.lock ? ' 🔒' : ''), '<p style="margin:0 0 6px;font-size:13px;opacity:.85">👥 ' + r.seats.length + '/' + r.opts.n + ' · 🂠 ' + r.opts.deck + ' · ✋ ' + r.opts.hand + ' · ' + (r.opts.speed === 'f' ? '⚡ 12s' : '⏱ 30s') + '</p>' +
+      '<div class="li"><span>' + L('Стол коди: ', 'Код стола: ') + '<b style="letter-spacing:2px">' + esc(r.code) + '</b></span>' + btn('onShare', '', L('📨 Дўстни чақириш', '📨 Позвать друга')) + '</div>' +
       r.seats.map(x => '<div class="li"><span>' + (x.bot ? '🤖 ' : '') + esc(x.name) + (x.login === r.host ? ' 👑' : '') + '</span></div>').join('') +
       '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' + (host ? btn('onStart', '', L('Бошлаш', 'Начать'), r.seats.length < 2) + btn('onBot', '', '+ 🤖', r.seats.length >= r.opts.n) : '<span style="font-size:13px;opacity:.8">' + L('Стол эгаси бошлашини кутинг', 'Ждём, пока хозяин начнёт') + '</span>') + '</div>' + friends(true));
   }
   modal(title + ' · @' + ON.me, '<h3>' + L('Очиқ столлар', 'Открытые столы') + '</h3>' +
     (ON.rooms.map(r => '<div class="li"><span>' + (r.lock ? '🔒 ' : '') + '@' + esc(r.host) + ' · 👥 ' + r.have + '/' + r.n + ' · 🂠 ' + r.deck + ' · ' + (r.speed === 'f' ? '⚡' : '⏱') + '</span>' + btn('onJoin', r.id, L('Ўтириш', 'Сесть'), r.have >= r.n) + '</div>').join('') || '<div class="li"><span style="opacity:.7">' + L('Ҳозирча стол йўқ', 'Столов пока нет') + '</span></div>') +
+    '<div style="display:flex;gap:8px;align-items:center"><input class="inp" id="oCode" placeholder="' + L('Дўстингиз берган стол коди', 'Код стола от друга') + '" maxlength="5" style="text-transform:uppercase">' + btn('onCode', '', L('Кириш', 'Войти')) + '</div>' +
     '<h3>' + L('Стол яратиш', 'Создать стол') + '</h3><p style="margin:0;font-size:13px;opacity:.85">👥 ' + cfg.n + ' · 🂠 ' + cfg.deck + ' · ✋ ' + cfg.hand + ' · ' + (cfg.speed === 'f' ? '⚡ 12s' : '⏱ 30s') + L(' (менюдаги «Стол яратиш» созламалари)', ' (настройки из «Создать стол» в меню)') + '</p>' +
     '<input class="inp" id="oRoomPass" placeholder="' + L('Стол пароли (ёпиқ стол учун)', 'Пароль стола (для закрытого)') + '" maxlength="32">' + btn('onCreate', '', L('Яратиш', 'Создать')) + friends(false) +
     '<div style="margin-top:12px">' + btn('onOut', '', L('Аккаунтдан чиқиш', 'Выйти из аккаунта')) + '</div>');
@@ -1047,6 +1051,15 @@ const val = id => ($(id) ? $(id).value : '');
 Object.assign(ACT, {
   online() { ON.show = true; ON.view = ''; onlConnect(); onlView(); if (ON.ws && ON.ws.readyState === 1 && ON.me) onlSend({ t: 'rooms' }); },
   onLogin() { onlSend({ t: 'login', login: val('oLogin'), pass: val('oPass') }); },
+  onGuest() { onlSend({ t: 'guest', name: val('oName') }); },
+  onCode() { if (val('oCode').trim()) onlSend({ t: 'join', code: val('oCode') }); },
+  onShare() {
+    const url = (location.protocol.indexOf('http') === 0 ? location.origin + '/' : 'https://akopchila.onrender.com/') + '?s=' + ON.room.code;
+    const text = L('Akopchila: столимга қўшил!', 'Akopchila: заходи за мой стол!');
+    if (navigator.share) return navigator.share({ title: 'Akopchila', text, url }).catch(() => {});
+    const done = () => toast(L('Ҳавола нусхаланди — дўстингизга юборинг', 'Ссылка скопирована — отправьте другу'));
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => prompt(text, url)); else prompt(text, url);
+  },
   onReg() { onlSend({ t: 'reg', login: val('oLogin'), pass: val('oPass') }); },
   onOut() { try { localStorage.removeItem('akopTok'); } catch (e) {} ON.me = null; ON.ws.close(); },
   onCreate() { onlSend({ t: 'create', opts: { n: cfg.n, deck: cfg.deck, hand: cfg.hand, speed: cfg.speed }, pass: val('oRoomPass') }); },
@@ -1057,11 +1070,20 @@ Object.assign(ACT, {
   onInvite(f) { onlSend({ t: 'invite', login: f }); toast(L('Таклиф юборилди', 'Приглашение отправлено')); }
 });
 
+/* ---------- invite link: ?s=CODE takes a friend straight to the table ---------- */
+(function () {
+  const m = /[?&]s=([A-Za-z0-9]{5})(?:&|$)/.exec(location.search);
+  if (!m) return;
+  ON.join = m[1].toUpperCase();
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  setTimeout(() => ACT.online(), 0);
+})();
+
 /* ---------- server messages ---------- */
 function fxEl(k) { const el = document.createElement('div'); el.className = 'fx'; el.style.cssText = spr('fx', 2, 2, k); return el; }
 const NET = {
-  me(m) { ON.me = m.login; ON.friends = m.friends; ON.req = m.req; if (m.token) try { localStorage.setItem('akopTok', m.token); } catch (e) {} ON.view = ''; onlView(); },
-  noauth() { try { localStorage.removeItem('akopTok'); } catch (e) {} onlView(); },
+  me(m) { ON.me = m.login; ON.friends = m.friends; ON.req = m.req; if (m.token) try { localStorage.setItem('akopTok', m.token); } catch (e) {} ON.view = ''; onlView(); if (ON.join) { onlSend({ t: 'join', code: ON.join }); ON.join = ''; } },
+  noauth() { try { localStorage.removeItem('akopTok'); } catch (e) {} if (ON.join) onlSend({ t: 'guest' }); else onlView(); },
   err(m) { toast(ERRS[m.m] ? L(ERRS[m.m][0], ERRS[m.m][1]) : m.m); },
   info(m) { toast(ERRS[m.m] ? L(ERRS[m.m][0], ERRS[m.m][1]) : m.m); },
   kick() { toast(L('Аккаунтга бошқа жойдан кирилди', 'В аккаунт вошли с другого устройства')); },
