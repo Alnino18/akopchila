@@ -30,7 +30,7 @@ async function loadUsers() {
     const { initializeApp, cert } = require('firebase-admin/app');
     const { getFirestore } = require('firebase-admin/firestore');
     const sa = JSON.parse(key.trim()[0] === '{' ? key : Buffer.from(key, 'base64').toString('utf8'));
-    fire = getFirestore(initializeApp({ credential: cert(sa) })).collection('users');
+    fire = getFirestore(initializeApp({ credential: cert(sa) })).collection('akopchila_users');   // own collection, so a shared Firebase project's data is never touched
     const docs = await fire.get();
     docs.forEach(d => { users[d.id] = d.data(); snap[d.id] = JSON.stringify(users[d.id]); });
     console.log('Firestore: ' + docs.size + ' users loaded');
