@@ -362,6 +362,86 @@
     #meBar { min-height: 0; padding: 3px 14px; } #meBar .who { font-size: 20px; } #meAva { width: 34px; height: 34px; } #bFlag { width: 32px; height: 32px; font-size: 15px; }
     #pot small { display: none; } #plus { width: 34px; height: 34px; line-height: 34px; font-size: 15px; }
   }
+  /* ================= modern table: felt, glass bars, compact seats ================= */
+  #game::before { background: radial-gradient(ellipse at 50% 40%, #2c9d63 0%, #1c7647 38%, #104b2c 74%, #0a2e1a 100%); }
+  #game { color: #fff; }
+  #top { padding: 8px 10px; gap: 8px; }
+  #top .tl { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .tchip { background: rgba(0,0,0,.32); border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 6px 11px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .tchip.gold { color: var(--gold); border-color: rgba(245,197,66,.45); font-weight: 800; margin: 0; }
+  #top > span:last-child { gap: 6px; }
+  .ico { width: 38px; height: 38px; margin: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(0,0,0,.32); border: 1px solid rgba(255,255,255,.16); color: #fff; font-size: 17px; }
+  .ico svg { width: 20px; height: 20px; display: block; }
+  .ico.off { color: rgba(255,255,255,.5); }
+  #bMic.on { background: #22c55e; border-color: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.3); }
+
+  #opps { gap: 6px; padding: 4px 6px 0; justify-content: center; align-items: stretch; }
+  .opp { flex: 0 1 92px; min-width: 76px; display: flex; flex-direction: column; align-items: center; padding: 8px 6px 7px; border-radius: 16px; background: rgba(0,0,0,.26); border: 1.5px solid rgba(255,255,255,.1); }
+  .opp.turn { border-color: var(--gold); background: rgba(245,197,66,.14); box-shadow: 0 0 0 3px rgba(245,197,66,.18), 0 0 18px rgba(245,197,66,.35); }
+  .orow { position: relative; display: block; }
+  .opp .ava { width: 54px; height: 54px; margin: 0; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255,255,255,.22); }
+  .opp.turn .ava { box-shadow: 0 0 0 3px var(--gold); animation: seatPulse 1.4s ease-in-out infinite; }
+  @keyframes seatPulse { 50% { box-shadow: 0 0 0 3px var(--gold), 0 0 0 8px rgba(245,197,66,.22); } }
+  .opp .ava.talk { box-shadow: 0 0 0 3px #22c55e, 0 0 12px #22c55e; animation: none; }
+  .hc { position: absolute; right: -16px; bottom: -4px; display: flex; align-items: center; gap: 3px; height: 24px; padding: 0 7px 0 4px; border-radius: 12px; background: #0a1f15; border: 1px solid rgba(255,255,255,.28); font-size: 13.5px; font-weight: 800; box-shadow: 0 2px 5px rgba(0,0,0,.45); }
+  .hc i { width: 12px; height: 17px; border-radius: 2px; background: url(assets/back.png) center / 100% 100% no-repeat; filter: var(--bf, hue-rotate(0deg)); }
+  .hc.one { background: #dc2626; border-color: #fecaca; }
+  .opp .nm { font-size: 12.5px; font-weight: 700; margin-top: 6px; max-width: 100%; }
+  .sc { display: flex; align-items: center; gap: 5px; width: 100%; font-size: 12px; opacity: 1; margin-top: 2px; }
+  .sc b { min-width: 20px; text-align: right; font-weight: 700; }
+  .sc span { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.18); overflow: hidden; }
+  .sc i { display: block; height: 100%; border-radius: 2px; background: var(--gold); }
+  .sc.hot b { color: #fca5a5; } .sc.hot i { background: #ef4444; }
+
+  #center { position: relative; }
+  #center::before { content: ''; position: absolute; left: 50%; top: 50%; width: min(94%, 560px); height: min(88%, 380px); transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid rgba(255,255,255,.09); box-shadow: inset 0 0 70px rgba(0,0,0,.22); pointer-events: none; }
+  #center > * { position: relative; }
+  .dir { opacity: .32; } .dir.on { opacity: .8; }
+  .dir path { stroke: #fff; stroke-width: 3; } .dir path.hd, .dir i { fill: #fff; color: #fff; }
+  #deck .cnt { top: -10px; right: -12px; left: auto; bottom: auto; min-width: 30px; height: 30px; line-height: 28px; padding: 0 7px; border-radius: 15px; background: #0a1f15; border: 1px solid rgba(245,197,66,.6); color: var(--gold); font-size: 14px; font-weight: 800; z-index: 1; }
+  #deck.hint .card { animation: pulse 1s infinite; }
+  #pot b { background: rgba(0,0,0,.36); border: 1px solid rgba(245,197,66,.5); color: var(--gold); border-radius: 999px; padding: 4px 12px; font-size: 15px; transform: none; box-shadow: none; white-space: nowrap; }
+  #pot b::before { content: '🪙 '; }
+  #pot small { margin-top: 3px; opacity: .7; }
+  #suitBox { width: 48px; height: 48px; font-size: 30px; box-shadow: 0 0 0 3px rgba(245,197,66,.75), 0 4px 12px rgba(0,0,0,.4); }
+  #plus { box-shadow: 0 2px 8px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.3); }
+  #pile .card { box-shadow: 0 8px 20px rgba(0,0,0,.45); }
+
+  #hand .card { filter: brightness(.7); }
+  #hand .card.ok { filter: none; box-shadow: 0 0 0 3px var(--gold), 0 8px 16px rgba(0,0,0,.5); }
+  #tbar { height: 5px; background: rgba(0,0,0,.35); }
+  #tbar i { background: linear-gradient(90deg, #ef4444, var(--gold) 45%, #22c55e); }
+  #meBar { justify-content: flex-start; gap: 12px; background: rgba(7,24,16,.94); color: #fff; border-top: 1px solid rgba(245,197,66,.3); box-shadow: 0 -6px 18px rgba(0,0,0,.4); padding: 9px 14px calc(9px + env(safe-area-inset-bottom)); min-height: 70px; }
+  #meBar.turn { border-top-color: var(--gold); background: linear-gradient(180deg, rgba(60,48,10,.96), rgba(7,24,16,.96)); }
+  #meBar .who { flex: 1; min-width: 0; gap: 12px; font-size: 15px; font-weight: 600; color: #fff; }
+  #meAva { width: 50px; height: 50px; border-radius: 50%; flex: 0 0 auto; outline: 2px solid rgba(255,255,255,.22); outline-offset: 1px; }
+  #meBar.turn #meAva, #meBar:has(#meWho.turn) #meAva { outline: 3px solid var(--gold); }
+  #meWho { flex: 0 1 120px; min-width: 70px; }
+  #meWho > b { display: block; font-size: 15px; }
+  #meWho .sc { font-size: 13px; margin-top: 3px; } #meWho .sc b { text-align: left; min-width: 0; }
+  #bPass { position: static; flex: 0 0 auto; background: var(--gold); color: #2a1d00; box-shadow: 0 4px 0 #a67c00; border-radius: 14px; font-weight: 800; font-size: 16px; padding: 12px 20px !important; white-space: nowrap; }
+  #bFlag { display: none; }
+
+  .bub { border-radius: 14px; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,.45); }
+  #chat, #pick, #toast, #inv { background: rgba(10,31,21,.96); border-color: rgba(245,197,66,.5); border-radius: 16px; box-shadow: 0 10px 28px rgba(0,0,0,.5); }
+  #chat input { background: rgba(0,0,0,.35); color: #fff; border: 1.5px solid rgba(255,255,255,.18); border-radius: 12px; padding: 10px 12px; }
+  #chat input:focus { outline: none; border-color: var(--gold); }
+  #chat .em button { border-radius: 10px; } #chat .em button:active { background: rgba(255,255,255,.12); }
+  #pick .gf { border-radius: 12px; }
+
+  @media (max-width: 520px) { .ico { width: 36px; height: 36px; margin: 0; } #top { padding: 6px 8px; } .opp { min-width: 72px; padding: 7px 4px 6px; } }
+  @media (max-width: 350px) { .ico { width: 32px; height: 32px; } .tchip { padding: 5px 8px; font-size: 12px; } }
+  @media (max-height: 560px) {   /* phone held sideways */
+    #top { padding: 3px 10px; } .ico { width: 32px; height: 32px; } .tchip { padding: 4px 9px; }
+    .opp { flex: 0 1 auto; flex-direction: row; gap: 14px; padding: 3px 10px 3px 5px; min-width: 0; }
+    .opp .ava { width: 32px; height: 32px; } .hc { right: -12px; bottom: -3px; height: 19px; font-size: 11.5px; } .hc i { width: 9px; height: 13px; }
+    .opp .nm { margin: 0 0 0 4px; max-width: 84px; } .opp .sc { display: flex; width: auto; margin: 0; font-size: 12.5px; } .opp .sc span { display: none; } .opp .sc b { min-width: 0; color: var(--gold); }
+    #opps { flex-wrap: nowrap; } .opp { gap: 12px; padding: 3px 8px 3px 5px; }
+    #center::before { display: none; }
+    #meBar { min-height: 0; padding: 4px 14px calc(4px + env(safe-area-inset-bottom)); } #meAva { width: 34px; height: 34px; } #meBar .who { font-size: 14px; }
+    #bPass { padding: 7px 16px !important; font-size: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .opp.turn .ava { animation: none; } }
   .opp.out { opacity: .35; filter: grayscale(1); }
 </style>
 </head>
@@ -388,7 +468,7 @@
 </div>
 
 <div id="game">
-  <div id="top"><span><b>Akopchila</b> · <span id="roundNo"></span></span><span><span id="gCoins"></span><button class="ico" id="bMic" style="font-size:20px;display:none">🔇</button><button class="ico" id="bChat" style="font-size:24px">💬</button><button class="ico" id="bSnd"></button><button class="ico" id="bRe"></button><button class="ico" id="bMenu"></button></span></div>
+  <div id="top"><span class="tl"><span class="tchip" id="roundNo"></span><span class="tchip gold" id="gCoins"></span></span><span><button class="ico" id="bMic" style="display:none">🔇</button><button class="ico" id="bChat"></button><button class="ico" id="bSnd"></button><button class="ico" id="bRe"></button><button class="ico" id="bMenu"></button></span></div>
   <div id="opps"></div>
   <div id="center">
     <div class="dir" id="dirUp"><svg viewBox="0 0 200 40"><path d="M190 30 Q100 2 22 24" /><path d="M10 28 l22 -14 l-2 20 z" class="hd"/></svg><i>▲</i></div>
@@ -505,10 +585,15 @@ function applyLang() {
 seg('sLang', 'lang'); seg('sPl', 'n', 1); seg('sDeck', 'deck', 1); seg('sHand', 'hand', 1);
 applyLang();
 $('bStart').onclick = newGame;
-$('bMenu').style.cssText = spr('buttons', 4, 2, 0);
-$('bRe').style.cssText = spr('buttons', 4, 2, 6);
+const ICO = {
+  exit: '<path d="M14 4h5v16h-5"/><path d="M4 12h11"/><path d="M11 8l4 4-4 4"/>', re: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+  chat: '<path d="M4 5h16v11H10l-6 4z"/>', snd: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19.2 6a8.5 8.5 0 0 1 0 12"/>',
+  mute: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/>'
+};
+const ico = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICO[k] + '</svg>';
+$('bMenu').innerHTML = ico('exit'); $('bRe').innerHTML = ico('re'); $('bChat').innerHTML = ico('chat'); $('bFlag').innerHTML = ico('exit');
 $('meAva').style.cssText = spr('avatars', 3, 2, 5);
-const sndIcon = () => $('bSnd').style.cssText = spr('buttons', 4, 2, cfg.sound ? 4 : 5);
+const sndIcon = () => { $('bSnd').innerHTML = ico(cfg.sound ? 'snd' : 'mute'); $('bSnd').classList.toggle('off', !cfg.sound); };
 sndIcon();
 $('bSnd').onclick = () => { cfg.sound = !cfg.sound; sndIcon(); beep(660); };
 $('bRe').onclick = () => { if (G && G.online) return; clearTimeout(timer); newGame(); };
@@ -774,13 +859,14 @@ function fitHand() {
   for (let i = 1; i < cs.length; i++) cs[i].style.marginLeft = (step - w) + 'px';
 }
 window.addEventListener('resize', () => { if (G) fitHand(); });
+// score with a thin bar that fills towards the 108 limit
+const scoreEl = v => '<div class="sc' + (v >= 90 ? ' hot' : '') + '"><b>' + v + '</b><span><i style="width:' + Math.max(0, Math.min(100, Math.round(v / LIMIT * 100))) + '%"></i></span></div>';
 function render() {
   if (!G) return;
   $('roundNo').textContent = t('round') + ' ' + G.round;
   $('opps').innerHTML = G.players.slice(1).map((p, i) =>
-    '<div class="opp' + (G.cur === i + 1 ? ' turn' : '') + (p.out ? ' out' : '') + '" data-i="' + (i + 1) + '"><div class="orow"><div class="ava" style="' + spr('avatars', 3, 2, p.ava) + '"></div>' +
-    '<div class="fan">' + (p.hand.length > 1 ? '<i></i>' : '') + (p.hand.length ? '<i></i>' : '') + '<em>' + p.hand.length + '</em></div></div>' +
-    '<div class="nm">' + p.name + (p.gift || '') + '</div><div class="sc">' + p.score + '</div></div>').join('');
+    '<div class="opp' + (G.cur === i + 1 ? ' turn' : '') + (p.out ? ' out' : '') + '" data-i="' + (i + 1) + '"><div class="orow"><div class="ava" style="' + spr('avatars', 3, 2, p.ava) + '"></div><span class="hc' + (p.hand.length === 1 ? ' one' : '') + '"><i></i>' + p.hand.length + '</span></div>' +
+    '<div class="nm">' + p.name + (p.gift || '') + '</div>' + scoreEl(p.score) + '</div>').join('');
   $('dirUp').classList.toggle('on', G.cur !== 0); $('dirDown').classList.toggle('on', G.cur === 0);
   $('pot').style.display = G.stake ? '' : 'none';
   if (G.stake) $('pot').innerHTML = '<b>' + (G.pot || 0).toLocaleString('ru') + '</b><small>' + L('ютуқ', 'выигрыш') + '</small>';
@@ -803,8 +889,8 @@ function render() {
   fitHand();
   const anyOk = mine && me.hand.some(canPlay);
   $('deck').classList.toggle('hint', mine && (!anyOk || !!G.pending) && (!G.hasDrawn || G.mustCover));
-  $('meWho').textContent = me.score;
-  $('meWho').classList.toggle('turn', G.cur === 0);
+  $('meWho').innerHTML = '<b>' + t('you') + '</b>' + scoreEl(me.score);
+  $('meWho').classList.toggle('turn', G.cur === 0); $('meBar').classList.toggle('turn', G.cur === 0);
   const pb = $('bPass');
   pb.style.display = mine && (G.pending || (G.hasDrawn && !G.mustCover)) ? '' : 'none';
   pb.textContent = G.pending ? t('take') + ' +' + G.pending : t('pass');
@@ -1509,7 +1595,7 @@ async function micSet(on) {
 }
 const micOn = () => !!(ON.mic && ON.mic.enabled);
 function micUi() {
-  const b = $('bMic'); b.style.display = G && G.online ? '' : 'none'; b.classList.toggle('on', micOn()); b.textContent = micOn() ? '🎙️' : '🔇';
+  const b = $('bMic'); b.style.display = G && G.online ? '' : 'none'; b.classList.toggle('on', micOn()); b.textContent = micOn() ? '🎙️' : '🔇'; b.classList.toggle('off', !micOn());
   $('meAva').classList.toggle('talk', micOn());
   const r = $('roomMic'); if (r) r.textContent = micOn() ? L('🎙️ Микрофон ёқилган', '🎙️ Микрофон включён') : L('🔇 Микрофонни ёқиш', '🔇 Включить микрофон');
 }
