@@ -73,11 +73,14 @@
   #suitBox { font-weight: 800; width: 54px; height: 54px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 34px; box-shadow: 0 0 0 4px rgba(255,255,255,.25); }
   #msg { min-height: 44px; max-width: 92vw; text-align: center; font-size: 15px; background: rgba(0,0,0,.32); padding: 10px 16px; border-radius: 14px; }
   #pend { color: var(--gold); font-weight: 800; }
+  body:not(.tut) #msg { display: none !important; }
 
   .card {
     --w: 74px; width: var(--w); height: calc(var(--w) * 1.409); border-radius: calc(var(--w) * .09); position: relative; flex: 0 0 auto;
     background-repeat: no-repeat; box-shadow: 0 3px 8px rgba(0,0,0,.45);
   }
+  .card.vec { background: none !important; }
+  .card.vec > svg { display: block; width: 100%; height: 100%; border-radius: inherit; }
   .card.back { background: url(assets/back.png) center / 100% 100% no-repeat; box-shadow: none; filter: drop-shadow(0 3px 5px rgba(0,0,0,.5)); cursor: pointer; }
   #deck { position: relative; }
   #deck .cnt { position: absolute; bottom: -22px; left: 0; right: 0; text-align: center; font-size: 13px; opacity: .85; }
@@ -588,10 +591,30 @@ function endRound(winner, last) {
 }
 
 /* ---------- render ---------- */
+// vector cards: sharp at any size and on any screen (only the J/Q/K pictures are images)
+const SUIT_SVG = {
+  '♥': '<path d="M50 90C18 62 5 46 5 29C5 15 16 5 29 5c9 0 17 5 21 14c4-9 12-14 21-14c13 0 24 10 24 24c0 17-13 33-45 61z"/>',
+  '♦': '<path d="M50 3L89 50L50 97L11 50z"/>',
+  '♠': '<path d="M50 4C50 4 8 38 8 62c0 13 10 22 21 22c8 0 15-4 18-11c-1 10-5 17-11 22h28c-6-5-10-12-11-22c3 7 10 11 18 11c11 0 21-9 21-22C92 38 50 4 50 4z"/>',
+  '♣': '<circle cx="50" cy="27" r="21"/><circle cx="26" cy="59" r="21"/><circle cx="74" cy="59" r="21"/><circle cx="50" cy="50" r="12"/><path d="M50 58c0 20-5 31-13 37h26c-8-6-13-17-13-37z"/>'
+};
+const PIPS = { 2: 'C0 C1', 3: 'C0 C.5 C1', 4: 'L0 R0 L1 R1', 5: 'L0 R0 C.5 L1 R1', 6: 'L0 R0 L.5 R.5 L1 R1', 7: 'L0 R0 C.25 L.5 R.5 L1 R1', 8: 'L0 R0 C.25 L.5 R.5 C.75 L1 R1',
+  9: 'L0 R0 L.333 R.333 C.5 L.667 R.667 L1 R1', 10: 'L0 R0 C.167 L.333 R.333 L.667 R.667 C.833 L1 R1' };
+const pip = (s, x, y, z, flip) => '<svg x="' + (x - z / 2) + '" y="' + (y - z / 2) + '" width="' + z + '" height="' + z + '" viewBox="0 0 100 100">' + (flip ? '<g transform="rotate(180 50 50)">' + SUIT_SVG[s] + '</g>' : SUIT_SVG[s]) + '</svg>';
+function cardSvg(c) {
+  const col = COL[c.s], S = 'SHCD'[SUITS.indexOf(c.s)];
+  const idx = '<text x="' + (c.r === '10' ? 9.5 : 9) + '" y="19" text-anchor="middle" font-size="' + (c.r === '10' ? 15 : 18) + '"' + (c.r === '10' ? ' letter-spacing="-1.5"' : '') + '>' + c.r + '</text>' + pip(c.s, 9, 29, 11);
+  let mid = '';
+  if (PIPS[c.r]) { const z = +c.r > 8 ? 19 : 21; mid = PIPS[c.r].split(' ').map(p => { const y = +p.slice(1); return pip(c.s, { L: 29, C: 44, R: 59 }[p[0]], 27 + y * 70, z, y > .5); }).join(''); }
+  else if (c.r === 'A') mid = pip(c.s, 44, 62, 46);
+  else mid = '<image href="assets/f/' + c.r + S + '.jpg" x="18" y="15" width="52" height="94" preserveAspectRatio="none"/><rect x="18" y="15" width="52" height="94" rx="2" fill="none" stroke="' + col + '" stroke-width=".8"/>';
+  return '<svg viewBox="0 0 88 124" xmlns="http://www.w3.org/2000/svg" fill="' + col + '" font-family="Georgia, \'Times New Roman\', serif" font-weight="700"><rect x=".75" y=".75" width="86.5" height="122.5" rx="7" fill="#fffdf7" stroke="#8a8f98" stroke-width="1.2"/>' +
+    idx + '<g transform="rotate(180 44 62)">' + idx + '</g>' + mid + '</svg>';
+}
 function cardEl(c) {
   const d = document.createElement('div');
-  d.className = 'card';
-  d.style.cssText = spr('cards', 13, 4, SUITS.indexOf(c.s) * 13 + R52.indexOf(c.r));
+  d.className = 'card vec';
+  d.innerHTML = cardSvg(c);
   return d;
 }
 
@@ -1366,7 +1389,7 @@ ACT.install = () => {
           const to = pc.getBoundingClientRect();
           pc.style.visibility = 'hidden';
           const show = () => { pc.style.visibility = ''; };
-          flyCard(pc.cloneNode(), from, { left: to.left, top: to.top, width: to.width, height: to.height, w: to.width, spin: who ? 360 : 0 }, 0, show);
+          flyCard(pc.cloneNode(true), from, { left: to.left, top: to.top, width: to.width, height: to.height, w: to.width, spin: who ? 360 : 0 }, 0, show);
           setTimeout(show, 600);
         }
         if (top.r === 'K' && top.s === '♠') {
