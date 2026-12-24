@@ -235,6 +235,7 @@
     #meBar { min-height: 0; padding: 3px 14px; } #meBar .who { font-size: 20px; } #meAva { width: 34px; height: 34px; } #bFlag { width: 32px; height: 32px; font-size: 15px; }
     #pot small { display: none; } #plus { width: 34px; height: 34px; line-height: 34px; font-size: 15px; }
   }
+  .opp.out { opacity: .35; filter: grayscale(1); }
 </style>
 </head>
 <body>
@@ -250,7 +251,7 @@
     <div id="home"></div>
     <div id="setup" hidden>
     <div class="row"><span data-t="players"></span><div class="seg" id="sPl"><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button></div></div>
-    <div class="row"><span data-t="deck"></span><div class="seg" id="sDeck"><button>36</button><button>52</button></div></div>
+    <div class="row"><span data-t="deck"></span><div class="seg" id="sDeck"><button>36</button><button>72</button></div></div>
     <div class="row"><span data-t="hand"></span><div class="seg" id="sHand"><button>4</button><button>5</button><button>6</button></div></div>
     <div class="row"><span>🪙</span><div class="seg" id="sStake"><button data-v="0">0</button><button data-v="100">100</button><button data-v="500">500</button><button data-v="1000">1K</button><button data-v="5000">5K</button></div></div>
     <div class="row"><span>⏱</span><div class="seg" id="sSpeed"><button data-v="n">30s</button><button data-v="f">⚡ 12s</button></div></div>
@@ -305,15 +306,16 @@ const T = {
     chose: '{n} мастни танлади: {s}', mustTake: '{k} та карта олинг ёки {r} билан ёпинг', noMove: 'Юриш йўқ — колодадан олинг',
     roundEnd: 'Раунд тугади', gameEnd: 'Ўйин тугади', winner: 'Ғолиб: {n}', next: 'Кейинги раунд', again: 'Янги ўйин',
     hitT: '{n}га помидор тегди!', hitS: '{n}га тапок тегди!',
-    cName: 'Ўйинчи', cRound: 'Раунд', cTotal: 'Жами', reset: '108 → 0!',
+    cName: 'Ўйинчи', cRound: 'Раунд', cTotal: 'Жами', reset: '107 → 0!', outN: 'чиқди',
     rules: [
       'Масти ёки қиймати бир хил картани ташланг. Юриш бўлмаса — колодадан битта олинг.',
       'K♠ — кейинги ўйинчи 4 та карта олади ва юришни ўтказади.',
       '6 ва 7 — кейинги ўйинчи 1 ёки 2 та олади, агар шундай карта билан ёпмаса.',
       'Дамани (Q) исталган картага қўйиш мумкин — мастни ўзингиз танлайсиз.',
       'Туз (A) — кейинги ўйинчи юришни ўтказади. 8 ни ўзингиз ёпишингиз шарт.',
-      'Очколар: A — 11, Q — 20, K — 4, J — 2, қолганлари — ўз қиймати. Дама билан тугатсангиз −20.',
-      'Роппа-роса 108 йиғилса — ҳисоб 0 га тушади. 108 дан ошган ютқазади, энг кам очколи ғолиб.'
+      'Очколар: A — 11, Q — 20, K — 4, J — 2, қолганлари — ўз қиймати.',
+      'Охирги картангиз 8 бўлса ҳам уни ёпиш шарт: шу маст, яна 8 ёки дама чиққунча колодадан оласиз.',
+      'Дама билан тугатсангиз −20, пика дамаси билан −40 (ҳисоб минусга ҳам тушади). Роппа-роса 107 йиғилса — ҳисоб 0 га тушади. 108 ва ундан кўп йиққан ўйиндан чиқади, охирида қолган ғолиб.'
     ]
   },
   ru: {
@@ -324,15 +326,16 @@ const T = {
     chose: '{n} заказывает масть: {s}', mustTake: 'Возьмите {k} или покройте картой {r}', noMove: 'Нет хода — возьмите из колоды',
     roundEnd: 'Раунд окончен', gameEnd: 'Игра окончена', winner: 'Победитель: {n}', next: 'Следующий раунд', again: 'Новая игра',
     hitT: 'Помидор попал: {n}!', hitS: 'Тапок попал: {n}!',
-    cName: 'Игрок', cRound: 'Раунд', cTotal: 'Всего', reset: '108 → 0!',
+    cName: 'Игрок', cRound: 'Раунд', cTotal: 'Всего', reset: '107 → 0!', outN: 'выбыл',
     rules: [
       'Кладите карту той же масти или того же достоинства. Нет хода — возьмите одну из колоды.',
       'K♠ — следующий игрок берёт 4 карты и пропускает ход.',
       '6 и 7 — следующий берёт 1 или 2 карты, если не покроет такой же.',
       'Даму (Q) можно положить на любую карту — масть выбираете вы.',
       'Туз (A) — следующий пропускает ход. Восьмёрку нужно покрыть самому.',
-      'Очки: A — 11, Q — 20, K — 4, J — 2, остальные — по номиналу. Закончили дамой: −20.',
-      'Ровно 108 — счёт обнуляется. Кто перебрал 108 — проиграл, побеждает тот, у кого меньше очков.'
+      'Очки: A — 11, Q — 20, K — 4, J — 2, остальные — по номиналу.',
+      'Даже последнюю восьмёрку нужно покрыть: берите из колоды, пока не выпадет та же масть, ещё одна 8 или дама.',
+      'Закончили дамой: −20, дамой пик: −40 (счёт может уйти в минус). Ровно 107 — счёт обнуляется. Кто набрал 108 и больше — выбывает, побеждает последний оставшийся.'
     ]
   }
 };
@@ -397,6 +400,7 @@ function newGame() {
   const players = [{ bot: false, hand: [], score: 0 }];
   for (let i = 1; i < cfg.n; i++) players.push({ bot: true, name: BOTS[i - 1], ava: i - 1, hand: [], score: 0 });
   G = { players, round: 0, dealer: -1, stake: TOUR ? 0 : cfg.stake };
+  G.pot = G.stake * players.length;
   $('menu').style.display = 'none'; $('game').style.display = 'flex';
   newRound();
 }
@@ -404,16 +408,17 @@ function newGame() {
 function newRound() {
   $('oEnd').classList.remove('show');
   G.round++;
-  G.dealer = (G.dealer + 1) % G.players.length;
+  G.dealer = nextOf(G.dealer, 1);
   const deck = [];
-  for (const s of SUITS) for (const r of (cfg.deck === 36 ? R36 : R52)) deck.push({ r, s });
+  for (let k = 0; k < (cfg.deck === 72 ? 2 : 1); k++)   // 72 = two 36-card decks
+    for (const s of SUITS) for (const r of R36) deck.push({ r, s });
   for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
   G.deck = deck;
-  G.players.forEach(p => p.hand = deck.splice(0, cfg.hand));
+  G.players.forEach(p => p.hand = p.out ? [] : deck.splice(0, cfg.hand));
   G.pile = [deck.pop()];
   G.suit = G.pile[0].s;
   G.pending = 0; G.pendRank = ''; G.mustCover = false; G.hasDrawn = false; G.lock = false;
-  G.cur = (G.dealer + 1) % G.players.length;
+  G.cur = nextOf(G.dealer, 1);
   G.msg = '';
   startTurn();
 }
@@ -437,7 +442,9 @@ function draw(p, n) {
   if (k) beep(300, .08);
   return k;
 }
-const advance = n => { G.cur = (G.cur + n) % G.players.length; };
+// players who reached 108 are out and get skipped
+function nextOf(i, n) { for (let k = 0; k < n; k++) do { i = (i + 1) % G.players.length; } while (G.players[i].out); return i; }
+const advance = n => { G.cur = nextOf(G.cur, n); };
 function endTurn(n) { G.mustCover = false; advance(n); later(startTurn, 700); }
 
 function startTurn() {
@@ -462,8 +469,8 @@ function play(p, c, suitChoice) {
   G.msg = t('played', { n: name(p), c: cardTxt(c) });
   beep(p.hand.length ? 520 : 880, p.hand.length ? .1 : .4);
   if (!p.bot) onPlayed(c);
-  if (!p.hand.length) { render(); return later(() => endRound(p, c), 800); }
-  const nx = G.players[(G.cur + 1) % G.players.length];
+  if (!p.hand.length && c.r !== '8') { render(); return later(() => endRound(p, c), 800); }   // a last 8 still has to be covered
+  const nx = G.players[nextOf(G.cur, 1)];
   switch (c.r) {
     case 'Q':
       if (p.bot) { G.suit = suitChoice; G.msg = t('chose', { n: name(p), s: G.suit }); break; }
@@ -484,7 +491,7 @@ function botMove() {
   let ok = p.hand.filter(canPlay);
   if (!ok.length && !G.pending) {
     do { if (!draw(p, 1)) break; ok = p.hand.filter(canPlay); } while (!ok.length && G.mustCover);
-    if (!ok.length) { G.msg = t('passed', { n: name(p) }); render(); return endTurn(1); }
+    if (!ok.length) { if (!p.hand.length) return endRound(p, G.pile[G.pile.length - 1]); G.msg = t('passed', { n: name(p) }); render(); return endTurn(1); }
   }
   // keep queens for later, dump expensive cards first
   ok.sort((a, b) => (a.r === 'Q') - (b.r === 'Q') || pts(b) - pts(a));
@@ -524,6 +531,7 @@ function clickDeck() {
 function doPass() {
   if (!G || G.lock || G.cur !== 0) return;
   if (G.online) return onlAct('pass');
+  if (!G.players[0].hand.length) { G.lock = true; return endRound(G.players[0], G.pile[G.pile.length - 1]); }   // deck ran out while covering a last 8
   G.msg = t('passed', { n: t('you') }); G.lock = true;
   render(); endTurn(1);
 }
@@ -546,17 +554,19 @@ $('bPass').onclick = doPass;
 
 /* ---------- round end ---------- */
 function endRound(winner, last) {
-  const rows = G.players.map(p => {
+  const rows = G.players.filter(p => !p.out).map(p => {
     let add = p.hand.reduce((s, c) => s + pts(c), 0);
-    if (p === winner && last.r === 'Q') add = -20;
-    p.score = Math.max(0, p.score + add);
+    if (p === winner && last.r === 'Q') add = last.s === '♠' ? -40 : -20;   // finishing with a queen; the queen of spades counts double
+    p.score += add;                                                         // the score may go below zero
     let note = '';
-    if (p.score === LIMIT) { p.score = 0; note = ' ' + t('reset'); if (!p.bot) inc('resets'); }
+    if (p.score === LIMIT - 1) { p.score = 0; note = ' ' + t('reset'); if (!p.bot) inc('resets'); }
+    else if (p.score >= LIMIT) { p.out = true; p.hand = []; note = ' ❌ ' + t('outN'); }
     return { p, add, note };
   });
-  const over = G.players.some(p => p.score > LIMIT);
-  const min = Math.min(...G.players.map(p => p.score));
-  const champ = G.players.find(p => p.score === min);
+  const live = G.players.filter(p => !p.out);
+  const over = G.players[0].out || live.length < 2;
+  const min = Math.min(...live.map(p => p.score));
+  const champ = live.find(p => p.score === min);
   $('endT').textContent = over ? t('gameEnd') + ' — ' + t('winner', { n: name(champ) }) : t('roundEnd') + ' — ' + name(winner);
   $('endTab').innerHTML = '<tr><th>' + t('cName') + '</th><th>' + t('cRound') + '</th><th>' + t('cTotal') + '</th></tr>' +
     rows.map(r => '<tr class="' + ((over ? r.p === champ : r.p === winner) ? 'win' : '') + '"><td>' + name(r.p) + '</td><td>' +
@@ -606,16 +616,25 @@ function throwAt(i, k) {
     setTimeout(() => el.remove(), 1100);
   }, 520);
 }
+// the more cards in hand, the tighter they overlap, so the fan never leaves the screen
+function fitHand() {
+  const hd = $('hand'), cs = hd.children;
+  if (cs.length < 2) return;
+  const w = cs[0].offsetWidth, avail = hd.clientWidth - 24;
+  const step = Math.max(12, Math.min(w * .64, (avail - w) / (cs.length - 1)));
+  for (let i = 1; i < cs.length; i++) cs[i].style.marginLeft = (step - w) + 'px';
+}
+window.addEventListener('resize', () => { if (G) fitHand(); });
 function render() {
   if (!G) return;
   $('roundNo').textContent = t('round') + ' ' + G.round;
   $('opps').innerHTML = G.players.slice(1).map((p, i) =>
-    '<div class="opp' + (G.cur === i + 1 ? ' turn' : '') + '" data-i="' + (i + 1) + '"><div class="orow"><div class="ava" style="' + spr('avatars', 3, 2, p.ava) + '"></div>' +
+    '<div class="opp' + (G.cur === i + 1 ? ' turn' : '') + (p.out ? ' out' : '') + '" data-i="' + (i + 1) + '"><div class="orow"><div class="ava" style="' + spr('avatars', 3, 2, p.ava) + '"></div>' +
     '<div class="fan">' + (p.hand.length > 1 ? '<i></i>' : '') + (p.hand.length ? '<i></i>' : '') + '<em>' + p.hand.length + '</em></div></div>' +
     '<div class="nm">' + p.name + (p.gift || '') + '</div><div class="sc">' + p.score + '</div></div>').join('');
   $('dirUp').classList.toggle('on', G.cur !== 0); $('dirDown').classList.toggle('on', G.cur === 0);
   $('pot').style.display = G.stake ? '' : 'none';
-  if (G.stake) $('pot').innerHTML = '<b>' + (G.stake * G.players.length).toLocaleString('ru') + '</b><small>' + L('ютуқ', 'выигрыш') + '</small>';
+  if (G.stake) $('pot').innerHTML = '<b>' + (G.pot || 0).toLocaleString('ru') + '</b><small>' + L('ютуқ', 'выигрыш') + '</small>';
   $('plus').style.display = G.pending ? '' : 'none'; $('plus').textContent = '+' + G.pending;
 
   const pile = $('pile'), top = G.pile[G.pile.length - 1];
@@ -632,6 +651,7 @@ function render() {
     if (mine && canPlay(c)) { el.classList.add('ok'); el.onclick = () => clickCard(c); }
     hand.appendChild(el);
   });
+  fitHand();
   const anyOk = mine && me.hand.some(canPlay);
   $('deck').classList.toggle('hint', mine && (!anyOk || !!G.pending) && (!G.hasDrawn || G.mustCover));
   $('meWho').textContent = me.score;
@@ -679,7 +699,7 @@ const ACH = [
   ['tour', [1, 5, 10], 'Турнир ютинг', 'Выиграйте турниров', () => S('tour')],
   ['queen', [1, 10], 'Дама билан тугатинг', 'Закончите дамой', () => S('queen')],
   ['kspade', [1, 10], 'K♠ ташланг', 'Сходите K♠', () => S('kspade')],
-  ['resets', [1, 5], 'Роппа-роса 108 йиғинг', 'Наберите ровно 108', () => S('resets')],
+  ['resets', [1, 5], 'Роппа-роса 107 йиғинг', 'Наберите ровно 107', () => S('resets')],
   ['shop', [1, 5], 'Дўкондан харид қилинг', 'Купите в магазине', () => P.own.back.length + P.own.felt.length + P.own.frame.length - 3]
 ];
 function checkAch() {
@@ -712,7 +732,7 @@ function afterRound(winner, last, over, champ) {
   if (winner === me) { inc('rwins'); q('w1', 1); xp += 50; if (last.r === 'Q') inc('queen'); }
   if (over) {
     inc('games');
-    const pot = G.stake * G.players.length, won = champ === me;
+    const pot = G.pot || 0, won = champ === me;
     if (won) {
       inc('gwins'); xp += 200;
       if (P.day.date !== today()) P.day = { date: today(), wins: 0, got: false };
@@ -855,14 +875,14 @@ $('genB').onclick = act; $('home').onclick = act;
 const btn = (a, v, txt, off) => '<button class="btn sm" data-a="' + a + '" data-v="' + v + '"' + (off ? ' disabled' : '') + '>' + txt + '</button>';
 const BONUS = [100, 200, 300, 400, 500, 700, 1500];
 const STAGES = ['1/4', '1/2', L('Финал', 'Финал')];
-const TABLES = [[2, 100, 'n', 36], [4, 100, 'f', 36], [3, 500, 'n', 36], [6, 500, 'f', 52], [4, 1000, 'n', 52], [5, 1000, 'f', 36], [2, 5000, 'n', 36], [4, 5000, 'f', 52]];
+const TABLES = [[2, 100, 'n', 36], [4, 100, 'f', 36], [3, 500, 'n', 36], [6, 500, 'f', 72], [4, 1000, 'n', 72], [5, 1000, 'f', 36], [2, 5000, 'n', 36], [4, 5000, 'f', 72]];
 const TUT = [
   [['9♥', '9♠', '5♠'], 'Масти ёки қиймати бир хил картани ташланг. Юриш бўлмаса — колодадан битта олинг.', 'Кладите карту той же масти или того же достоинства. Нет хода — возьмите одну из колоды.'],
   [['K♠'], 'Пика қироли: кейинги ўйинчи 4 та карта олади ва юришни ўтказади.', 'Король пик: следующий игрок берёт 4 карты и пропускает ход.'],
   [['6♦', '7♣'], '6 — кейинги ўйинчи 1 та, 7 — 2 та карта олади. Худди шундай карта билан ёпса, жарима кейингисига ўтади.', '6 — следующий берёт 1 карту, 7 — 2 карты. Если покрыть такой же, штраф переходит дальше.'],
   [['Q♥'], 'Дамани исталган картага қўйиш мумкин — мастни ўзингиз танлайсиз.', 'Даму можно положить на любую карту — масть выбираете вы.'],
   [['A♣', '8♠'], 'Туз — кейинги ўйинчи юришни ўтказади. 8 ни ўзингиз ёпишингиз шарт: карта топилгунча колодадан оласиз.', 'Туз — следующий пропускает ход. Восьмёрку нужно покрыть самому: берите из колоды, пока не найдёте карту.'],
-  [['A♥', 'Q♠', 'K♦', 'J♣'], 'Очколар: A — 11, Q — 20, K — 4, J — 2, қолганлари ўз қиймати. 108 дан ошган ютқазади.', 'Очки: A — 11, Q — 20, K — 4, J — 2, остальные по номиналу. Кто перебрал 108 — проиграл.']
+  [['A♥', 'Q♠', 'K♦', 'J♣'], 'Очколар: A — 11, Q — 20, K — 4, J — 2, қолганлари ўз қиймати. Дама билан тугатиш −20, пика дамаси −40. 107 — ҳисоб 0 бўлади, 108 ва ундан кўп — ўйиндан чиқасиз.', 'Очки: A — 11, Q — 20, K — 4, J — 2, остальные по номиналу. Закончить дамой: −20, дамой пик: −40. 107 — счёт обнуляется, 108 и больше — вы выбываете.']
 ];
 let tf = 0;
 function go(n, stake, speed, deck) { cfg.n = n; cfg.stake = stake; cfg.speed = speed; cfg.deck = deck; TOUR = null; newGame(); }
@@ -1057,7 +1077,7 @@ const NET = {
     const mine = v.cur === 0 && !v.busy;
     G = { online: true, secs: v.secs, round: v.round, stake: 0, cur: v.cur, lock: !mine, suit: v.suit, pile: [v.top], deck: new Array(v.deckN), pending: v.pending, pendRank: v.pendRank,
       mustCover: v.mustCover, hasDrawn: v.hasDrawn, msg: v.msg.map(x => t(x[0], x[1])).join(' · '),
-      players: v.players.map((p, i) => ({ bot: i > 0, name: p.name, ava: p.ava, score: p.score, gift: p.gift, hand: i ? new Array(p.n).fill(0) : v.hand })) };
+      players: v.players.map((p, i) => ({ bot: i > 0, out: p.out, name: p.name, ava: p.ava, score: p.score, gift: p.gift, hand: i ? new Array(p.n).fill(0) : v.hand })) };
     if (mine) {
       if (G.pending) G.msg = t('mustTake', { k: G.pending, r: G.pendRank });
       else if (G.mustCover) G.msg = t('cover');
@@ -1072,7 +1092,7 @@ const NET = {
     const meWin = m.winner === m.you, meChamp = m.champ === m.you;
     $('endT').textContent = m.over ? t('gameEnd') + ' — ' + t('winner', { n: m.rows[m.champ].name }) : t('roundEnd') + ' — ' + m.rows[m.winner].name;
     $('endTab').innerHTML = '<tr><th>' + t('cName') + '</th><th>' + t('cRound') + '</th><th>' + t('cTotal') + '</th></tr>' +
-      m.rows.map((r, i) => '<tr class="' + ((m.over ? i === m.champ : i === m.winner) ? 'win' : '') + '"><td>' + esc(r.name) + '</td><td>' + (r.add > 0 ? '+' : '') + r.add + '</td><td>' + r.score + (r.reset ? ' ' + t('reset') : '') + '</td></tr>').join('');
+      m.rows.map((r, i) => '<tr class="' + ((m.over ? i === m.champ : i === m.winner) ? 'win' : '') + '"><td>' + esc(r.name) + '</td><td>' + (r.add > 0 ? '+' : '') + r.add + '</td><td>' + r.score + (r.reset ? ' ' + t('reset') : '') + (r.out ? ' ❌ ' + t('outN') : '') + '</td></tr>').join('');
     $('bNext').textContent = 'OK'; $('bNext').onclick = () => $('oEnd').classList.remove('show');
     if (m.rows[m.you].reset) inc('resets');
     G.lock = true;

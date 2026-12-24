@@ -119,30 +119,33 @@ function pushState(r) {
     send(online.get(s.login), {
       t: 'state', round: g.round, you: i, cur: (g.cur - i + N) % N, busy: g.busy, top: g.pile[g.pile.length - 1], suit: g.suit, deckN: g.deck.length,
       pending: g.pending, pendRank: g.pendRank, mustCover: g.mustCover, hasDrawn: g.hasDrawn, msg: g.msg, hand: s.hand, secs: r.opts.speed === 'f' ? 12 : 30,
-      players: order.map(x => ({ name: x.name, ava: x.ava, score: x.score, n: x.hand.length, gift: x.gift || '', login: x.bot ? null : x.login }))
+      players: order.map(x => ({ name: x.name, ava: x.ava, score: x.score, n: x.hand.length, gift: x.gift || '', out: !!x.out, login: x.bot ? null : x.login }))
     });
   });
 }
+// players who reached 108 are out and get skipped
+function nextOf(r, i, n) { for (let k = 0; k < n; k++) do { i = (i + 1) % r.seats.length; } while (r.seats[i].out); return i; }
 function newRound(r) {
   if (!rooms.has(r.id)) return;
   const g = r.game;
   g.round++;
-  g.dealer = (g.dealer + 1) % r.seats.length;
+  g.dealer = nextOf(r, g.dealer, 1);
   const deck = [];
-  for (const s of SUITS) for (const rk of (r.opts.deck === 36 ? R36 : R52)) deck.push({ r: rk, s });
+  for (let k = 0; k < (r.opts.deck === 72 ? 2 : 1); k++)   // 72 = two 36-card decks
+    for (const s of SUITS) for (const rk of R36) deck.push({ r: rk, s });
   g.deck = shuffle(deck);
-  r.seats.forEach(p => p.hand = g.deck.splice(0, r.opts.hand));
+  r.seats.forEach(p => p.hand = p.out ? [] : g.deck.splice(0, r.opts.hand));
   g.pile = [g.deck.pop()];
   g.suit = g.pile[0].s;
   g.pending = 0; g.pendRank = ''; g.mustCover = false; g.hasDrawn = false; g.msg = [];
-  g.cur = (g.dealer + 1) % r.seats.length;
+  g.cur = nextOf(r, g.dealer, 1);
   startTurn(r);
 }
 function later(r, f, ms) { clearTimeout(r.game.timer); r.game.timer = setTimeout(() => { if (rooms.has(r.id) && r.state === 'play') f(r); }, ms); }
 function endTurn(r, n) {
   const g = r.game;
   g.mustCover = false; g.busy = true;
-  g.cur = (g.cur + n) % r.seats.length;
+  g.cur = nextOf(r, g.cur, n);
   later(r, startTurn, 700);
 }
 function startTurn(r) {
@@ -162,8 +165,8 @@ function play(r, p, c, suit) {
   p.hand.splice(p.hand.indexOf(c), 1);
   g.pile.push(c); g.suit = c.s; g.mustCover = false; g.hasDrawn = false; g.busy = true;
   g.msg = [['played', { n: p.name, c: txt(c) }]];
-  if (!p.hand.length) { pushState(r); return later(r, () => endRound(r, p, c), 900); }
-  const nx = r.seats[(g.cur + 1) % r.seats.length];
+  if (!p.hand.length && c.r !== '8') { pushState(r); return later(r, () => endRound(r, p, c), 900); }   // a last 8 still has to be covered
+  const nx = r.seats[nextOf(r, g.cur, 1)];
   switch (c.r) {
     case 'Q': g.suit = SUITS.includes(suit) ? suit : c.s; g.msg.push(['chose', { n: p.name, s: g.suit }]); break;
     case 'A': g.msg.push(['skip', { n: nx.name }]); pushState(r); return endTurn(r, 2);
@@ -177,6 +180,7 @@ function play(r, p, c, suit) {
 }
 function passTurn(r, p) {
   const g = r.game;
+  if (!p.hand.length) { g.busy = true; return endRound(r, p, g.pile[g.pile.length - 1]); }   // deck ran out while covering a last 8
   g.msg = [['passed', { n: p.name }]]; g.busy = true;
   pushState(r); endTurn(r, 1);
 }
@@ -216,16 +220,19 @@ function humanDraw(r, p) {
 function endRound(r, winner, last) {
   const g = r.game;
   const rows = r.seats.map(p => {
+    if (p.out) return { name: p.name, add: 0, score: p.score, reset: false, out: true };
     let add = p.hand.reduce((s, c) => s + pts(c), 0);
-    if (p === winner && last.r === 'Q') add = -20;
-    p.score = Math.max(0, p.score + add);
+    if (p === winner && last.r === 'Q') add = last.s === '♠' ? -40 : -20;   // finishing with a queen; the queen of spades counts double
+    p.score += add;                                                         // the score may go below zero
     let reset = false;
-    if (p.score === LIMIT) { p.score = 0; reset = true; }
-    return { name: p.name, add, score: p.score, reset };
+    if (p.score === LIMIT - 1) { p.score = 0; reset = true; }
+    else if (p.score >= LIMIT) { p.out = true; p.hand = []; }
+    return { name: p.name, add, score: p.score, reset, out: !!p.out };
   });
-  const over = r.seats.some(p => p.score > LIMIT);
-  const min = Math.min(...r.seats.map(p => p.score));
-  const champ = r.seats.findIndex(p => p.score === min);
+  const live = r.seats.filter(p => !p.out);
+  const over = live.length < 2;
+  const min = Math.min(...live.map(p => p.score));
+  const champ = r.seats.findIndex(p => !p.out && p.score === min);
   r.seats.forEach((s, i) => {
     if (s.bot || !online.has(s.login)) return;
     send(online.get(s.login), { t: 'end', rows, over, winner: r.seats.indexOf(winner), champ, you: i, lastR: last.r });
@@ -234,7 +241,7 @@ function endRound(r, winner, last) {
   clearTimeout(g.timer);
   r.state = 'wait'; r.game = null;
   r.seats = r.seats.filter(s => !s.left && (s.bot || online.has(s.login)));
-  r.seats.forEach(s => { s.score = 0; s.hand = []; s.gift = ''; });
+  r.seats.forEach(s => { s.score = 0; s.hand = []; s.gift = ''; s.out = false; });
   if (!humans(r).length) rooms.delete(r.id);
   else { if (!humans(r).some(s => s.login === r.host)) r.host = humans(r)[0].login; setTimeout(() => { if (rooms.has(r.id)) pushRoom(r); pushRooms(); }, 6000); }
 }
@@ -297,7 +304,7 @@ const A = {   // handlers that need a logged-in user
   create(ws, m) {
     if (ws.room) return;
     const o = m.opts || {};
-    const opts = { n: Math.min(6, Math.max(2, o.n | 0)), deck: o.deck === 52 ? 52 : 36, hand: Math.min(6, Math.max(4, o.hand | 0)), speed: o.speed === 'f' ? 'f' : 'n' };
+    const opts = { n: Math.min(6, Math.max(2, o.n | 0)), deck: o.deck === 72 ? 72 : 36, hand: Math.min(6, Math.max(4, o.hand | 0)), speed: o.speed === 'f' ? 'f' : 'n' };
     const r = { id: roomSeq++, host: ws.login, opts, pass: String(m.pass || '').slice(0, 32), state: 'wait', game: null,
       seats: [{ login: ws.login, name: ws.login, bot: false, ava: avaOf(ws.login), score: 0, hand: [] }] };
     rooms.set(r.id, r); ws.room = r;
@@ -325,7 +332,7 @@ const A = {   // handlers that need a logged-in user
     const r = ws.room;
     if (!r || r.host !== ws.login || r.state !== 'wait' || r.seats.length < 2) return;
     r.state = 'play'; r.game = { round: 0, dealer: -1, timer: null };
-    r.seats.forEach(s => { s.score = 0; s.gift = ''; });
+    r.seats.forEach(s => { s.score = 0; s.gift = ''; s.out = false; });
     pushRoom(r); pushRooms(); newRound(r);
   },
   play(ws, m) {
