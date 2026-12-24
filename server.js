@@ -22,8 +22,20 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.js': 
 /* ---------- storage ---------- */
 let users = {};
 let pool = null;          // Postgres when DATABASE_URL is set, otherwise data/users.json
+let fire = null;          // Firestore when FIREBASE_SERVICE_ACCOUNT is set (takes priority)
 const snap = {};          // login -> last JSON written to the database
 async function loadUsers() {
+  const key = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (key) {   // the service-account JSON, pasted as is or base64-encoded
+    const admin = require('firebase-admin');
+    const sa = JSON.parse(key.trim()[0] === '{' ? key : Buffer.from(key, 'base64').toString('utf8'));
+    admin.initializeApp({ credential: admin.credential.cert(sa) });
+    fire = admin.firestore().collection('users');
+    const docs = await fire.get();
+    docs.forEach(d => { users[d.id] = d.data(); snap[d.id] = JSON.stringify(users[d.id]); });
+    console.log('Firestore: ' + docs.size + ' users loaded');
+    return;
+  }
   const url = process.env.DATABASE_URL;
   if (!url) { try { users = JSON.parse(fs.readFileSync(USERS_FILE, 'utf8')); } catch (e) {} return; }
   const { Pool } = require('pg');
@@ -37,12 +49,12 @@ let saveT = null;
 function saveUsers() {
   clearTimeout(saveT);
   saveT = setTimeout(() => {
-    if (!pool) { fs.mkdirSync(DATA, { recursive: true }); return fs.writeFileSync(USERS_FILE, JSON.stringify(users)); }
+    if (!pool && !fire) { fs.mkdirSync(DATA, { recursive: true }); return fs.writeFileSync(USERS_FILE, JSON.stringify(users)); }
     for (const l in users) {
       const j = JSON.stringify(users[l]);
       if (snap[l] === j) continue;
       snap[l] = j;
-      pool.query('INSERT INTO users (login, data) VALUES ($1, $2) ON CONFLICT (login) DO UPDATE SET data = $2', [l, j])
+      (fire ? fire.doc(l).set(JSON.parse(j)) : pool.query('INSERT INTO users (login, data) VALUES ($1, $2) ON CONFLICT (login) DO UPDATE SET data = $2', [l, j]))
         .catch(e => { delete snap[l]; console.error('db save', e.message); });
     }
   }, 200);
@@ -425,4 +437,4 @@ wss.on('connection', (ws, req) => {
   });
 });
 
-loadUsers().catch(e => console.error('storage', e.message)).then(() => server.listen(PORT, () => console.log('Akopchila: http://localhost:' + PORT)));
+loadUsers().catch(e => { fire = null; console.error('storage', e.message); }).then(() => server.listen(PORT, () => console.log('Akopchila: http://localhost:' + PORT)));
