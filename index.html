@@ -169,7 +169,11 @@
   .inp { width: 100%; border: 0; border-radius: 10px; padding: 9px 10px; font: inherit; margin: 4px 0; }
   .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #64748b; margin-right: 6px; } .dot.on { background: #22c55e; }
   #inv { position: fixed; top: 110px; left: 50%; transform: translateX(-50%); z-index: 31; display: none; background: rgba(0,0,0,.9); border: 1px solid var(--gold); padding: 10px 14px; border-radius: 12px; font-size: 14px; text-align: center; }
-  #meAva.talk { outline: 3px solid #22c55e; outline-offset: 2px; }
+  #meAva.talk { outline: 3px solid #22c55e !important; outline-offset: 2px; }
+  #bMic.on { background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.35); }
+  .opp .ava.talk { box-shadow: 0 0 0 3px #22c55e, 0 0 12px #22c55e; }
+  .opp .ava.talk::after { content: '🎙️'; position: absolute; right: -6px; bottom: -6px; font-size: 16px; }
+  .opp .ava { position: relative; }
   #meAva { touch-action: none; cursor: pointer; }
   /* ---- phones, tablets, notches ---- */
   html, body { overscroll-behavior: none; touch-action: manipulation; -webkit-touch-callout: none; -webkit-text-size-adjust: 100%; }
@@ -267,7 +271,7 @@
 </div>
 
 <div id="game">
-  <div id="top"><span><b>Akopchila</b> · <span id="roundNo"></span></span><span><span id="gCoins"></span><button class="ico" id="bChat" style="font-size:24px">💬</button><button class="ico" id="bSnd"></button><button class="ico" id="bRe"></button><button class="ico" id="bMenu"></button></span></div>
+  <div id="top"><span><b>Akopchila</b> · <span id="roundNo"></span></span><span><span id="gCoins"></span><button class="ico" id="bMic" style="font-size:20px;display:none">🔇</button><button class="ico" id="bChat" style="font-size:24px">💬</button><button class="ico" id="bSnd"></button><button class="ico" id="bRe"></button><button class="ico" id="bMenu"></button></span></div>
   <div id="opps"></div>
   <div id="center">
     <div class="dir" id="dirUp"><svg viewBox="0 0 200 40"><path d="M190 30 Q100 2 22 24" /><path d="M10 28 l22 -14 l-2 20 z" class="hd"/></svg><i>▲</i></div>
@@ -1054,7 +1058,8 @@ function onlView() {
     const r = ON.room, host = r.host === ON.me;
     return modal((r.tour ? '🏆 ' + L('Турнир · ', 'Турнир · ') + r.tour + L(' ўйин · ', ' игры · ') : '') + L('Стол №', 'Стол №') + r.id + (r.lock ? ' 🔒' : ''), '<p style="margin:0 0 6px;font-size:13px;opacity:.85">👥 ' + r.seats.length + '/' + r.opts.n + ' · 🂠 ' + r.opts.deck + ' · ✋ ' + r.opts.hand + ' · ' + (r.opts.speed === 'f' ? '⚡ 12s' : '⏱ 30s') + '</p>' +
       '<div class="li"><span>' + L('Стол коди: ', 'Код стола: ') + '<b style="letter-spacing:2px">' + esc(r.code) + '</b></span>' + btn('onShare', '', L('📨 Дўстни чақириш', '📨 Позвать друга')) + '</div>' +
-      r.seats.map(x => '<div class="li"><span>' + (x.bot ? '🤖 ' : '') + esc(x.name) + (x.login === r.host ? ' 👑' : '') + '</span></div>').join('') +
+      r.seats.map(x => '<div class="li"><span>' + (x.bot ? '🤖 ' : '') + esc(x.name) + (x.login === r.host ? ' 👑' : '') + ((ON.live || {})[x.login] || (x.login === ON.me && micOn()) ? ' 🎙️' : '') + '</span></div>').join('') +
+      '<div style="margin-top:8px"><button class="btn sm" data-a="onMic" id="roomMic">' + (micOn() ? L('🎙️ Микрофон ёқилган', '🎙️ Микрофон включён') : L('🔇 Микрофонни ёқиш', '🔇 Включить микрофон')) + '</button></div>' +
       '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' + (host ? btn('onStart', '', L('Бошлаш', 'Начать'), r.seats.length < 2) + btn('onBot', '', '+ 🤖', r.seats.length >= r.opts.n) : '<span style="font-size:13px;opacity:.8">' + L('Стол эгаси бошлашини кутинг', 'Ждём, пока хозяин начнёт') + '</span>') + '</div>' + friends(true));
   }
   modal(title + ' · @' + ON.me, '<h3>' + L('Очиқ столлар', 'Открытые столы') + '</h3>' +
@@ -1165,7 +1170,7 @@ const NET = {
     el.className = 'fx gift'; el.textContent = m.g;
     fly(el, onlRel(m.from), to, () => { el.remove(); if (G) { G.players[to].gift = ' ' + m.g; render(); } });
   },
-  talk(m) { const rel = onlRel(m.from); if (rel && m.on) say(rel, '🎙️'); },
+  talk(m) { const l = ON.peers[m.from]; if (!l || l === ON.me) return; (ON.live = ON.live || {})[l] = m.on; if (G && G.online) render(); else { ON.view = ''; onlView(); } },
   gone(m) { toast('@' + m.login + L(' чиқиб кетди — ўрнига бот ўйнайди', ' вышел — за него играет бот')); if (ON.rtc[m.login]) { ON.rtc[m.login].close(); delete ON.rtc[m.login]; } },
   invite(m) {
     const e = $('inv');
@@ -1210,26 +1215,36 @@ function rtcSync() {
   const peers = ON.peers.filter(l => l && l !== ON.me);
   Object.keys(ON.rtc).forEach(l => { if (!peers.includes(l)) { ON.rtc[l].close(); delete ON.rtc[l]; } });
   peers.forEach(l => { if (!ON.rtc[l] && ON.me < l) rtcPeer(l, true); });   // the smaller login makes the offer
+  if (micOn() && ON.told !== peers.join()) { ON.told = peers.join(); onlSend({ t: 'talk', on: true }); }   // newcomers learn that the mic is open
+  micUi();
 }
-function rtcClose() { Object.keys(ON.rtc).forEach(l => { ON.rtc[l].close(); delete ON.rtc[l]; }); ON.peers = []; }
-async function talk(on) {
-  ON.held = on;
-  if (!G || !G.online) return;
+function rtcClose() { Object.keys(ON.rtc).forEach(l => { ON.rtc[l].close(); delete ON.rtc[l]; }); ON.peers = []; micStop(); }
+// open microphone: one tap turns it on and it stays on, like sitting at the same table
+async function micSet(on) {
+  if (!ON.room) return;
   if (on && !ON.mic) {
     if (!navigator.mediaDevices) return toast(L('Овозли чат учун HTTPS ёки localhost керак', 'Для голосового чата нужен HTTPS или localhost'));
     try {
-      const st = await navigator.mediaDevices.getUserMedia({ audio: true });
-      ON.mic = st.getAudioTracks()[0]; ON.mic.enabled = false;
+      const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      ON.mic = st.getAudioTracks()[0];
       Object.values(ON.rtc).forEach(pc => { if (pc.tx) pc.tx.sender.replaceTrack(ON.mic); });
-    } catch (e) { return toast(L('Микрофонга рухсат берилмади', 'Нет доступа к микрофону')); }
+    } catch (e) { return toast(L('Микрофонга рухсат берилмади — браузер созламаларидан рухсат беринг', 'Нет доступа к микрофону — разрешите его в настройках браузера')); }
   }
-  if (!ON.mic) return;
-  const live = on && ON.held;
-  if (ON.mic.enabled !== live) { ON.mic.enabled = live; onlSend({ t: 'talk', on: live }); }
-  $('meAva').classList.toggle('talk', live);
+  if (!ON.mic) return micUi();
+  ON.mic.enabled = on; onlSend({ t: 'talk', on });
+  toast(on ? L('🎙 Микрофон ёқилди — сизни ҳамма эшитяпти', '🎙 Микрофон включён — вас слышат все') : L('Микрофон ўчирилди', 'Микрофон выключен'));
+  micUi();
 }
-$('meAva').addEventListener('pointerdown', e => { e.preventDefault(); talk(true); });
-['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('meAva').addEventListener(ev, () => { if (ON.held) talk(false); }));
+const micOn = () => !!(ON.mic && ON.mic.enabled);
+function micUi() {
+  const b = $('bMic'); b.style.display = G && G.online ? '' : 'none'; b.classList.toggle('on', micOn()); b.textContent = micOn() ? '🎙️' : '🔇';
+  $('meAva').classList.toggle('talk', micOn());
+  const r = $('roomMic'); if (r) r.textContent = micOn() ? L('🎙️ Микрофон ёқилган', '🎙️ Микрофон включён') : L('🔇 Микрофонни ёқиш', '🔇 Включить микрофон');
+}
+function micStop() { if (ON.mic) { ON.mic.stop(); ON.mic = null; } ON.live = {}; micUi(); }
+$('bMic').onclick = e => { e.stopPropagation(); micSet(!micOn()); };
+$('meAva').addEventListener('click', () => { if (G && G.online) micSet(!micOn()); });
+ACT.onMic = () => micSet(!micOn());
 </script>
 <script>
 /* ---------- installable app (PWA) ---------- */
@@ -1312,9 +1327,15 @@ ACT.install = () => {
     render0();
     if (!G) { prev = null; return; }
     document.body.classList.toggle('tut', !!G.tutor);
+    if (G.online && ON.live) G.players.forEach((p, i) => { if (i && ON.live[ON.peers[onlAbs(i)]]) { const a = document.querySelector('.opp[data-i="' + i + '"] .ava'); if (a) a.classList.add('talk'); } });
+    if (typeof micUi === 'function') micUi();
     const top = G.pile[G.pile.length - 1];
     const now = { key: G.online ? 'on' : G.players, round: G.round, n: G.players.map(p => p.hand.length), top: cardTxt(top), pl: G.pile.length };
     const same = prev && prev.key === now.key && prev.round === now.round && prev.n.length === now.n.length;
+    if (!same && G.round === 1) {   // the first three games remind how to throw a tomato
+      let n = 0; try { n = +localStorage.getItem('akopHint') || 0; if (n < 3) localStorage.setItem('akopHint', n + 1); } catch (e) {}
+      if (n < 3) setTimeout(() => { if (G) toast(L('👆 Рақиб аватарини босинг — помидор 🍅, тапок 👟 ёки совға 🎁 юборасиз', '👆 Нажмите на аватар соперника — помидор 🍅, тапок 👟 или подарок 🎁')); }, 1800);
+    }
     if (!calm && !same) now.n.forEach((k, i) => { if (k) dealTo(i, 3, 110); });          // a new deal
     else if (same) {
       const gained = [];
