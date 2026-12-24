@@ -184,6 +184,57 @@
     #deck .cnt { font-size: 14px; top: -19px; } #top { padding: 2px 10px; } #meBar { min-height: 0; padding: 2px 10px; }
     #meAva { width: 34px; height: 34px; }
   }
+  /* ---- table look: slate table, direction arrows, fanned opponent cards, light bottom bar ---- */
+  #game::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse at 50% 42%, #46587a 0%, #34435f 45%, #232e45 100%); filter: var(--ff, none); }
+  #game { color: #e8edf7; }
+  #top { background: none; } #top b { color: #fff; }
+  #opps { padding-top: 6px; align-items: flex-start; }
+  .opp { background: none; border: 0; padding: 2px 6px; min-width: 0; }
+  .opp.turn { box-shadow: none; }
+  .orow { display: flex; align-items: center; justify-content: center; gap: 2px; }
+  .opp .ava { width: 58px; height: 58px; margin: 0; border-radius: 50%; transition: box-shadow .2s; }
+  .opp.turn .ava { box-shadow: 0 0 0 4px #5ec8ff, 0 0 18px #5ec8ff; }
+  .fan { position: relative; width: 50px; height: 50px; }
+  .fan i { position: absolute; left: 6px; top: 4px; width: 28px; height: 40px; background: url(assets/back.png) center / 100% 100% no-repeat; filter: var(--bf, hue-rotate(0deg)); transform: rotate(-10deg); transform-origin: 50% 100%; }
+  .fan i + i { left: 16px; transform: rotate(10deg); }
+  .fan em { position: absolute; right: 0; bottom: -2px; min-width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 12px; background: #dc2626; color: #fff; font-style: normal; font-weight: 800; font-size: 14px; padding: 0 5px; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+  .opp .nm { font-size: 13px; margin-top: 3px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .opp .sc { font-size: 13px; opacity: .75; }
+  #center { gap: 2px; }
+  .dir { position: relative; width: min(56vw, 250px); height: 34px; opacity: .55; }
+  .dir svg { width: 100%; height: 100%; } .dir path { fill: none; stroke: #c9d3e6; stroke-width: 4; stroke-linecap: round; } .dir path.hd { fill: #c9d3e6; stroke: none; }
+  .dir i { position: absolute; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 22px; color: #c9d3e6; display: none; }
+  #dirUp i { top: 22px; } #dirDown i { top: -4px; } .dir.on { opacity: .95; } .dir.on i { display: block; }
+  #piles { align-items: flex-start; gap: 22px; margin: 26px 0 4px; }
+  #deckCol { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  #deck .card { --w: clamp(64px, 16vw, 88px); }
+  #pileBox { position: relative; }
+  #pile .card { --w: clamp(92px, 23vw, 124px); transform: rotate(4deg); }
+  #plus { position: absolute; right: -22px; top: -16px; width: 46px; height: 46px; line-height: 46px; text-align: center; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff6b6b, #c81e2b); color: #fff; font-weight: 900; font-size: 19px; box-shadow: 0 2px 8px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.25); }
+  #pot { text-align: center; line-height: 1.15; }
+  #pot b { display: block; background: linear-gradient(#7ddc6f, #3fae3a); color: #0c3b10; border-radius: 6px; padding: 3px 12px; font-size: 16px; transform: rotate(-5deg); box-shadow: 0 2px 0 #2c7d29; }
+  #pot small { display: block; margin-top: 6px; font-size: 11px; opacity: .8; }
+  #suitBox { align-self: center; width: 44px; height: 44px; font-size: 28px; }
+  #msg { margin-top: 2px; background: rgba(0,0,0,.28); font-size: 14px; min-height: 0; padding: 7px 14px; }
+  #hand .card { --w: clamp(96px, 25vw, 136px); margin-left: calc(var(--w) * -.36); box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+  #hand { min-height: calc(clamp(96px, 25vw, 136px) * 1.409 + 16px); padding: 24px 10px 0; margin-bottom: -22px; overflow: visible; }
+  #me { padding: 0; }
+  #meBar { flex-direction: row; justify-content: center; gap: 14px; background: #f1f3f6; color: #4b5563; border-radius: 0; margin: 0; padding: 8px 14px calc(8px + env(safe-area-inset-bottom)); min-height: 66px; box-shadow: 0 -3px 10px rgba(0,0,0,.35); }
+  #meBar .who { gap: 16px; padding: 0; border: 0; background: none !important; font-size: 30px; font-weight: 500; color: #6b7280; }
+  #meAva { width: 52px; height: 52px; margin: 0; border-radius: 12px; outline: 3px solid transparent; }
+  #meBar .who.turn #meAva, #meWho.turn { }
+  #meBar:has(#meWho.turn) #meAva { outline-color: #34c759; }
+  #bPass { position: absolute; left: 12px; background: #fff; color: #c81e2b; box-shadow: 0 1px 4px rgba(0,0,0,.25); border-radius: 12px; font-weight: 600; }
+  #bFlag { position: absolute; right: 12px; width: 44px; height: 44px; background: #fff; border: 2px solid #c81e2b; border-radius: 10px; font-size: 20px; padding: 0; }
+  #tbar { margin: 0; border-radius: 0; background: none; position: relative; z-index: 3; order: 2; } #meBar { order: 3; }
+  #game { padding-bottom: 0; }
+  @media (max-height: 560px) {
+    .opp .ava { width: 36px; height: 36px; } .fan { transform: scale(.7); margin: -8px; } .opp { display: block; }
+    .dir { display: none; } #piles { margin: 16px 0 2px; } #pile .card { --w: clamp(54px, 15vh, 80px); } #deck .card { --w: clamp(44px, 12vh, 64px); }
+    #hand .card { --w: clamp(58px, 16vh, 90px); } #hand { min-height: 0; padding-top: 12px; margin-bottom: -14px; }
+    #meBar { min-height: 0; padding: 3px 14px; } #meBar .who { font-size: 20px; } #meAva { width: 34px; height: 34px; } #bFlag { width: 32px; height: 32px; font-size: 15px; }
+    #pot small { display: none; } #plus { width: 34px; height: 34px; line-height: 34px; font-size: 15px; }
+  }
 </style>
 </head>
 <body>
@@ -213,16 +264,18 @@
   <div id="top"><span><b>Akopchila</b> · <span id="roundNo"></span></span><span><span id="gCoins"></span><button class="ico" id="bChat" style="font-size:24px">💬</button><button class="ico" id="bSnd"></button><button class="ico" id="bRe"></button><button class="ico" id="bMenu"></button></span></div>
   <div id="opps"></div>
   <div id="center">
+    <div class="dir" id="dirUp"><svg viewBox="0 0 200 40"><path d="M190 30 Q100 2 22 24" /><path d="M10 28 l22 -14 l-2 20 z" class="hd"/></svg><i>▲</i></div>
     <div id="piles">
-      <div id="deck"><div class="card back"></div><div class="cnt"></div></div>
-      <div id="pile"></div>
+      <div id="deckCol"><div id="deck"><div class="card back"></div><div class="cnt"></div></div><div id="pot"></div></div>
+      <div id="pileBox"><div id="pile"></div><div id="plus"></div></div>
       <div id="suitBox"></div>
     </div>
+    <div class="dir" id="dirDown"><svg viewBox="0 0 200 40"><path d="M10 10 Q100 38 178 16" /><path d="M190 12 l-22 14 l2 -20 z" class="hd"/></svg><i>▼</i></div>
     <div id="msg"></div>
   </div>
   <div id="me">
     <div id="tbar"><i></i></div>
-    <div id="meBar"><span class="who"><i class="ava" id="meAva"></i><span id="meWho"></span></span><button class="btn" id="bPass" style="padding:8px 18px;display:none"></button></div>
+    <div id="meBar"><span class="who"><i class="ava" id="meAva"></i><span id="meWho"></span></span><button class="btn" id="bPass" style="padding:8px 18px;display:none"></button><button id="bFlag" title="Menu">🚩</button></div>
     <div id="hand"></div>
   </div>
 </div>
@@ -557,9 +610,13 @@ function render() {
   if (!G) return;
   $('roundNo').textContent = t('round') + ' ' + G.round;
   $('opps').innerHTML = G.players.slice(1).map((p, i) =>
-    '<div class="opp' + (G.cur === i + 1 ? ' turn' : '') + '" data-i="' + (i + 1) + '"><div class="ava" style="' + spr('avatars', 3, 2, p.ava) + '"></div>' +
-    '<div class="nm">' + p.name + (p.gift || '') + '</div><div class="sc">' + p.score + ' ' + t('pts') + '</div>' +
-    '<div class="mini">' + '<i></i>'.repeat(Math.min(p.hand.length, 6)) + '<em>' + p.hand.length + '</em></div></div>').join('');
+    '<div class="opp' + (G.cur === i + 1 ? ' turn' : '') + '" data-i="' + (i + 1) + '"><div class="orow"><div class="ava" style="' + spr('avatars', 3, 2, p.ava) + '"></div>' +
+    '<div class="fan">' + (p.hand.length > 1 ? '<i></i>' : '') + (p.hand.length ? '<i></i>' : '') + '<em>' + p.hand.length + '</em></div></div>' +
+    '<div class="nm">' + p.name + (p.gift || '') + '</div><div class="sc">' + p.score + '</div></div>').join('');
+  $('dirUp').classList.toggle('on', G.cur !== 0); $('dirDown').classList.toggle('on', G.cur === 0);
+  $('pot').style.display = G.stake ? '' : 'none';
+  if (G.stake) $('pot').innerHTML = '<b>' + (G.stake * G.players.length).toLocaleString('ru') + '</b><small>' + L('ютуқ', 'выигрыш') + '</small>';
+  $('plus').style.display = G.pending ? '' : 'none'; $('plus').textContent = '+' + G.pending;
 
   const pile = $('pile'), top = G.pile[G.pile.length - 1];
   if (pile.dataset.k !== cardTxt(top) + G.pile.length) { pile.innerHTML = ''; pile.appendChild(cardEl(top)); pile.dataset.k = cardTxt(top) + G.pile.length; }
@@ -577,7 +634,7 @@ function render() {
   });
   const anyOk = mine && me.hand.some(canPlay);
   $('deck').classList.toggle('hint', mine && (!anyOk || !!G.pending) && (!G.hasDrawn || G.mustCover));
-  $('meWho').textContent = (mine ? t('yourTurn') : t('you')) + ' · ' + me.score + ' ' + t('pts');
+  $('meWho').textContent = me.score;
   $('meWho').classList.toggle('turn', G.cur === 0);
   const pb = $('bPass');
   pb.style.display = mine && (G.pending || (G.hasDrawn && !G.mustCover)) ? '' : 'none';
@@ -680,7 +737,7 @@ function goHome() {
   if (P.coins < 100) { P.coins += 500; toast(L('Бепул 500 фишка берилди', 'Выдано 500 бесплатных фишек')); }
   save();
 }
-$('bMenu').onclick = goHome;
+$('bMenu').onclick = goHome; $('bFlag').onclick = goHome;
 
 /* ---------- turn timer (auto-move when it runs out) ---------- */
 let tLeft = 0;
