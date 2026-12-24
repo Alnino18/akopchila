@@ -94,7 +94,7 @@ function notifyFriends(login) { (users[login] ? users[login].friends : []).forEa
 
 function roomList() {
   return [...rooms.values()].filter(r => r.state === 'wait').map(r => ({
-    id: r.id, host: r.host, n: r.opts.n, have: r.seats.length, deck: r.opts.deck, hand: r.opts.hand, speed: r.opts.speed, lock: !!r.pass
+    id: r.id, host: r.host, n: r.opts.n, have: r.seats.length, deck: r.opts.deck, hand: r.opts.hand, speed: r.opts.speed, lock: !!r.pass, tour: !!r.tour
   }));
 }
 function pushRooms() { const m = { t: 'rooms', list: roomList() }; online.forEach(ws => { if (!ws.room) send(ws, m); }); }
@@ -103,7 +103,7 @@ function toRoom(r, o) { humans(r).forEach(s => send(online.get(s.login), o)); }
 function pushRoom(r) {
   r.seats.forEach((s, i) => {
     if (s.bot || !online.has(s.login)) return;
-    send(online.get(s.login), { t: 'room', id: r.id, code: r.code, host: r.host, opts: r.opts, lock: !!r.pass, state: r.state, you: i,
+    send(online.get(s.login), { t: 'room', id: r.id, code: r.code, host: r.host, opts: r.opts, lock: !!r.pass, tour: r.tour ? r.tour.games : 0, state: r.state, you: i,
       seats: r.seats.map(x => ({ name: x.name, bot: x.bot, ava: x.ava, login: x.bot ? null : x.login })) });
   });
 }
@@ -245,12 +245,26 @@ function endRound(r, winner, last) {
   const over = live.length < 2;
   const min = Math.min(...live.map(p => p.score));
   const champ = r.seats.findIndex(p => !p.out && p.score === min);
+  let tour = null;
+  if (over && r.tour) {   // tournament points for the game: 3 for the winner, 1 for the runner-up
+    const order = r.seats.slice().sort((a, b) => (a === r.seats[champ] ? -1 : b === r.seats[champ] ? 1 : a.score - b.score));
+    order[0].tp = (order[0].tp || 0) + 3; if (order[1]) order[1].tp = (order[1].tp || 0) + 1;
+    r.tour.n++;
+    const table = r.seats.map((p, i) => ({ i, name: p.name, tp: p.tp || 0 })).sort((a, b) => b.tp - a.tp);
+    tour = { game: r.tour.n, of: r.tour.games, done: r.tour.n >= r.tour.games, table };
+  }
   r.seats.forEach((s, i) => {
     if (s.bot || !online.has(s.login)) return;
-    send(online.get(s.login), { t: 'end', rows, over, winner: r.seats.indexOf(winner), champ, you: i, lastR: last.r });
+    send(online.get(s.login), { t: 'end', rows, over, winner: r.seats.indexOf(winner), champ, you: i, lastR: last.r, tour });
   });
   if (!over) return later(r, newRound, 7000);
   clearTimeout(g.timer);
+  if (tour && !tour.done) {   // friends tournament: the next game starts by itself
+    if (!humans(r).length) return void rooms.delete(r.id);
+    r.seats.forEach(s => { s.score = 0; s.hand = []; s.gift = ''; s.out = false; });
+    r.game = { round: 0, dealer: -1, timer: null };
+    return later(r, newRound, 9000);
+  }
   r.state = 'wait'; r.game = null;
   r.seats = r.seats.filter(s => !s.left && (s.bot || online.has(s.login)));
   r.seats.forEach(s => { s.score = 0; s.hand = []; s.gift = ''; s.out = false; });
@@ -331,7 +345,7 @@ const A = {   // handlers that need a logged-in user
     if (ws.room) return;
     const o = m.opts || {};
     const opts = { n: Math.min(6, Math.max(2, o.n | 0)), deck: o.deck === 72 ? 72 : 36, hand: Math.min(6, Math.max(4, o.hand | 0)), speed: o.speed === 'f' ? 'f' : 'n' };
-    const r = { id: roomSeq++, code: newCode(), host: ws.login, opts, pass: String(m.pass || '').slice(0, 32), state: 'wait', game: null,
+    const r = { id: roomSeq++, code: newCode(), host: ws.login, opts, pass: String(m.pass || '').slice(0, 32), state: 'wait', game: null, tour: m.tour ? { games: 3, n: 0 } : null,
       seats: [{ login: ws.login, name: ws.login, bot: false, ava: avaOf(ws.login), score: 0, hand: [] }] };
     rooms.set(r.id, r); ws.room = r;
     pushRoom(r); pushRooms();
@@ -359,7 +373,8 @@ const A = {   // handlers that need a logged-in user
     const r = ws.room;
     if (!r || r.host !== ws.login || r.state !== 'wait' || r.seats.length < 2) return;
     r.state = 'play'; r.game = { round: 0, dealer: -1, timer: null };
-    r.seats.forEach(s => { s.score = 0; s.gift = ''; s.out = false; });
+    r.seats.forEach(s => { s.score = 0; s.gift = ''; s.out = false; s.tp = 0; });
+    if (r.tour) r.tour.n = 0;
     pushRoom(r); pushRooms(); newRound(r);
   },
   play(ws, m) {

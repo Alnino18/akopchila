@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <title>Akopchila</title>
 <style>
-  :root { --s-cards:url(assets/cards4.png); --s-avatars:url(assets/avatars.png); --s-fx:url(assets/fx.png); --s-buttons:url(assets/buttons.png);
+  :root { --s-cards:url(assets/cards5.png); --s-avatars:url(assets/avatars.png); --s-fx:url(assets/fx.png); --s-buttons:url(assets/buttons.png);
     --felt:#14532d; --felt2:#0b3a1f; --gold:#f5c542; --ink:#1b1b1f; --red:#c81e2b; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; margin: 0; }
@@ -27,7 +27,11 @@
   .btn.ghost { background: rgba(255,255,255,.14); color: #fff; box-shadow: none; }
 
   /* ---------- menu ---------- */
-  #menu { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; overflow: auto; }
+  #menu { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px 16px calc(84px + env(safe-area-inset-bottom)); overflow: auto; }
+  #nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; justify-content: space-around; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); background: rgba(8,20,14,.94); border-top: 1px solid rgba(245,197,66,.45); backdrop-filter: blur(6px); }
+  #nav button { flex: 1; max-width: 110px; background: none; border: 0; color: #fff; font-size: 11px; opacity: .8; cursor: pointer; padding: 4px 0; border-radius: 10px; }
+  #nav button span { display: block; font-size: 24px; line-height: 1.15; }
+  #nav button:hover, #nav button.on { opacity: 1; color: var(--gold); background: rgba(255,255,255,.07); }
   .panel { background: rgba(0,0,0,.38); border: 1px solid rgba(255,255,255,.15); border-radius: 20px; padding: 26px; width: 100%; max-width: 440px; backdrop-filter: blur(4px); }
   .logo { text-align: center; font-size: 44px; font-weight: 900; letter-spacing: 1px; color: var(--gold); text-shadow: 0 3px 0 #5a4300; margin: 0; }
   .logo small { display: block; font-size: 22px; letter-spacing: 8px; color: #fff; text-shadow: none; margin-bottom: 4px; }
@@ -243,6 +247,7 @@
 <div id="toast"></div>
 
 <div id="menu">
+  <nav id="nav"></nav>
   <div class="panel">
     <h1 class="logo"><small>♠ ♥ ♣ ♦</small>Akopchila</h1>
     <p class="sub" data-t="sub"></p>
@@ -872,7 +877,7 @@ function applyStyle() {
 function modal(title, html) { $('genT').textContent = title; $('genB').innerHTML = html; $('oGen').classList.add('show'); }
 $('genX').onclick = () => { $('oGen').classList.remove('show'); onlClose(); };
 const act = e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) ACT[b.dataset.a](b.dataset.v); };
-$('genB').onclick = act; $('home').onclick = act;
+$('genB').onclick = act; $('home').onclick = act; $('nav').onclick = act;
 const btn = (a, v, txt, off) => '<button class="btn sm" data-a="' + a + '" data-v="' + v + '"' + (off ? ' disabled' : '') + '>' + txt + '</button>';
 const BONUS = [100, 200, 300, 400, 500, 700, 1500];
 const STAGES = ['1/4', '1/2', L('Финал', 'Финал')];
@@ -888,6 +893,15 @@ const TUT = [
 let tf = 0;
 function go(n, stake, speed, deck) { cfg.n = n; cfg.stake = stake; cfg.speed = speed; cfg.deck = deck; TOUR = null; newGame(); }
 const ACT = {
+  navHome() { $('oGen').classList.remove('show'); onlClose(); $('menu').scrollTo({ top: 0, behavior: 'smooth' }); },
+  profile() {
+    const l = level(), base = (l - 1) * (l - 1) * 100, need = l * l * 100 - base, pct = Math.round((P.xp - base) / need * 100);
+    const row = (a, b) => '<div class="li"><span>' + a + '</span><b>' + b + '</b></div>';
+    modal(L('Профил', 'Профиль'), '<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><i class="ava" style="' + spr('avatars', 3, 2, 5) + '"></i><div><b>' + (typeof ON !== 'undefined' && ON.me ? '@' + ON.me : L('Сиз', 'Вы')) + '</b> · ' + rank() + '<br>' + L('Даража ', 'Уровень ') + l + ' · 🪙 ' + P.coins + '</div></div>' +
+      '<div style="height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden"><div style="height:100%;width:' + pct + '%;background:var(--gold)"></div></div><p style="margin:4px 0 8px;font-size:12px;opacity:.8">' + P.xp + ' / ' + l * l * 100 + ' XP</p>' +
+      row(L('Ўйинлар', 'Игр сыграно'), S('games')) + row(L('Ютилган ўйинлар', 'Игр выиграно'), S('gwins')) + row(L('Ютилган раундлар', 'Раундов выиграно'), S('rwins')) + row(L('Ташланган карталар', 'Сыграно карт'), S('cards')) + row(L('Турнир ғалабалари', 'Побед в турнирах'), S('tour')) +
+      '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' + btn('ach', '', '🏅 ' + L('Ютуқлар', 'Достижения')) + btn('shop', '', '🎨 ' + L('Дўкон', 'Магазин')) + btn('quests', '', '✅ ' + L('Вазифалар', 'Задания')) + '</div>');
+  },
   setup() { $('setup').hidden = !$('setup').hidden; },
   quick() { const st = [5000, 1000, 500, 100].find(v => v * 2 <= P.coins) || (P.coins >= 100 ? 100 : 0); go(2 + Math.floor(Math.random() * 4), st, 'f', 36); },
   tables(v) {
@@ -901,6 +915,7 @@ const ACT = {
     if (P.day.date !== today()) P.day = { date: today(), wins: 0, got: false };
     modal(L('Турнирлар', 'Турниры'),
       '<h3>' + L('Катта турнир', 'Большой турнир') + '</h3><div class="li"><span>' + L('3 босқич (1/4, 1/2, финал), 4 ўйинчи. Ҳар босқичда ғолиб бўлиш керак. Кириш 1000, совға 10000 🪙', '3 этапа (1/4, 1/2, финал), 4 игрока. Каждый этап нужно выиграть. Вход 1000, приз 10000 🪙') + '</span>' + btn('tourStart', 0, L('Қатнашиш', 'Участвовать'), P.coins < 1000) + '</div>' +
+      '<h3>' + L('Дўстлар турнири', 'Турнир друзей') + '</h3><div class="li"><span>' + L('Ўз турнирингизни очинг ёки дўстингиз берган код билан киринг. 3 ўйин, ғолибга 1000 🪙', 'Откройте свой турнир или войдите по коду друга. 3 игры, победителю 1000 🪙') + '</span>' + btn('online', 0, L('Очиш / Кириш', 'Открыть / Войти')) + '</div>' +
       '<h3>' + L('Кун чемпиони', 'Чемпион дня') + '</h3><div class="li"><span>' + L('Бугун 5 та ўйин ютинг: ', 'Выиграйте сегодня 5 игр: ') + Math.min(P.day.wins, 5) + '/5</span>' + btn('dayClaim', 0, P.day.got ? '✓' : '+1000 🪙', P.day.got || P.day.wins < 5) + '</div>');
   },
   tourStart() { P.coins -= 1000; cfg.n = 4; cfg.speed = 'f'; cfg.deck = 36; TOUR = { stage: 0 }; newGame(); toast(L('Турнир: ', 'Турнир: ') + STAGES[0]); },
@@ -956,6 +971,8 @@ function home() {
   $('prof').innerHTML = '<i class="ava" style="' + spr('avatars', 3, 2, 5) + '"></i><div><b>' + L('Сиз', 'Вы') + '</b> · ' + rank() + '<br>' + L('Даража ', 'Уровень ') + level() + ' · ' + P.xp + ' XP · 🪙 ' + P.coins + '</div>';
   const B = [['online', '🌐', L('Онлайн ўйин', 'Онлайн-игра')], ['install', '📲', L('Илова қилиб ўрнатиш', 'Установить как приложение')], ['quick', '⚡', L('Тез ўйин', 'Быстрая игра')], ['duel', '⚔️', L('1 га 1 дуэл', 'Дуэль 1 на 1')], ['setup', '🃏', L('Стол яратиш', 'Создать стол')], ['tables', '📋', L('Столлар', 'Столы')], ['tour', '🏆', L('Турнирлар', 'Турниры')],
     ['tutor', '🎓', 'Устоз'], ['shop', '🎨', L('Дўкон', 'Магазин')], ['bonus', '🎁', L('Кунлик совға', 'Подарок дня')], ['quests', '✅', L('Вазифалар', 'Задания')], ['ach', '🏅', L('Ютуқлар', 'Достижения')], ['top', '👑', L('Шараф тахтаси', 'Доска почёта')]];
+  $('nav').innerHTML = [['navHome', '🃏', L('Ўйин', 'Игра')], ['tour', '🏆', L('Турнир', 'Турниры')], ['online', '👥', L('Дўстлар', 'Друзья')], ['bonus', '🎁', L('Совға', 'Подарки')], ['profile', '👤', L('Профил', 'Профиль')]]
+    .map((b, i) => '<button data-a="' + b[0] + '"' + (i ? '' : ' class="on"') + '><span>' + b[1] + '</span>' + b[2] + '</button>').join('');
   $('home').innerHTML = B.map(b => '<button class="hb" data-a="' + b[0] + '"><span>' + b[1] + '</span>' + b[2] + '</button>').join('');
 }
 
@@ -1035,16 +1052,16 @@ function onlView() {
     (inRoom ? '' : '<div style="display:flex;gap:8px;align-items:center"><input class="inp" id="oFriend" placeholder="@login" maxlength="17">' + btn('onAdd', '', '+') + '</div>');
   if (view === 'room') {
     const r = ON.room, host = r.host === ON.me;
-    return modal(L('Стол №', 'Стол №') + r.id + (r.lock ? ' 🔒' : ''), '<p style="margin:0 0 6px;font-size:13px;opacity:.85">👥 ' + r.seats.length + '/' + r.opts.n + ' · 🂠 ' + r.opts.deck + ' · ✋ ' + r.opts.hand + ' · ' + (r.opts.speed === 'f' ? '⚡ 12s' : '⏱ 30s') + '</p>' +
+    return modal((r.tour ? '🏆 ' + L('Турнир · ', 'Турнир · ') + r.tour + L(' ўйин · ', ' игры · ') : '') + L('Стол №', 'Стол №') + r.id + (r.lock ? ' 🔒' : ''), '<p style="margin:0 0 6px;font-size:13px;opacity:.85">👥 ' + r.seats.length + '/' + r.opts.n + ' · 🂠 ' + r.opts.deck + ' · ✋ ' + r.opts.hand + ' · ' + (r.opts.speed === 'f' ? '⚡ 12s' : '⏱ 30s') + '</p>' +
       '<div class="li"><span>' + L('Стол коди: ', 'Код стола: ') + '<b style="letter-spacing:2px">' + esc(r.code) + '</b></span>' + btn('onShare', '', L('📨 Дўстни чақириш', '📨 Позвать друга')) + '</div>' +
       r.seats.map(x => '<div class="li"><span>' + (x.bot ? '🤖 ' : '') + esc(x.name) + (x.login === r.host ? ' 👑' : '') + '</span></div>').join('') +
       '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' + (host ? btn('onStart', '', L('Бошлаш', 'Начать'), r.seats.length < 2) + btn('onBot', '', '+ 🤖', r.seats.length >= r.opts.n) : '<span style="font-size:13px;opacity:.8">' + L('Стол эгаси бошлашини кутинг', 'Ждём, пока хозяин начнёт') + '</span>') + '</div>' + friends(true));
   }
   modal(title + ' · @' + ON.me, '<h3>' + L('Очиқ столлар', 'Открытые столы') + '</h3>' +
-    (ON.rooms.map(r => '<div class="li"><span>' + (r.lock ? '🔒 ' : '') + '@' + esc(r.host) + ' · 👥 ' + r.have + '/' + r.n + ' · 🂠 ' + r.deck + ' · ' + (r.speed === 'f' ? '⚡' : '⏱') + '</span>' + btn('onJoin', r.id, L('Ўтириш', 'Сесть'), r.have >= r.n) + '</div>').join('') || '<div class="li"><span style="opacity:.7">' + L('Ҳозирча стол йўқ', 'Столов пока нет') + '</span></div>') +
+    (ON.rooms.map(r => '<div class="li"><span>' + (r.tour ? '🏆 ' : '') + (r.lock ? '🔒 ' : '') + '@' + esc(r.host) + ' · 👥 ' + r.have + '/' + r.n + ' · 🂠 ' + r.deck + ' · ' + (r.speed === 'f' ? '⚡' : '⏱') + '</span>' + btn('onJoin', r.id, L('Ўтириш', 'Сесть'), r.have >= r.n) + '</div>').join('') || '<div class="li"><span style="opacity:.7">' + L('Ҳозирча стол йўқ', 'Столов пока нет') + '</span></div>') +
     '<div style="display:flex;gap:8px;align-items:center"><input class="inp" id="oCode" placeholder="' + L('Дўстингиз берган стол коди', 'Код стола от друга') + '" maxlength="5" style="text-transform:uppercase">' + btn('onCode', '', L('Кириш', 'Войти')) + '</div>' +
     '<h3>' + L('Стол яратиш', 'Создать стол') + '</h3><p style="margin:0;font-size:13px;opacity:.85">👥 ' + cfg.n + ' · 🂠 ' + cfg.deck + ' · ✋ ' + cfg.hand + ' · ' + (cfg.speed === 'f' ? '⚡ 12s' : '⏱ 30s') + L(' (менюдаги «Стол яратиш» созламалари)', ' (настройки из «Создать стол» в меню)') + '</p>' +
-    '<input class="inp" id="oRoomPass" placeholder="' + L('Стол пароли (ёпиқ стол учун)', 'Пароль стола (для закрытого)') + '" maxlength="32">' + btn('onCreate', '', L('Яратиш', 'Создать')) + friends(false) +
+    '<input class="inp" id="oRoomPass" placeholder="' + L('Стол пароли (ёпиқ стол учун)', 'Пароль стола (для закрытого)') + '" maxlength="32">' + btn('onCreate', '', L('Яратиш', 'Создать')) + ' ' + btn('onTour', '', '🏆 ' + L('Дўстлар турнири', 'Турнир друзей')) + '<p style="margin:6px 0 0;font-size:12px;opacity:.75">' + L('Турнир: кетма-кет 3 ўйин, ғолибга 3 очко, иккинчига 1. Дўстларни код ёки ҳавола билан чақиринг.', 'Турнир: 3 игры подряд, победителю 3 очка, второму 1. Зовите друзей по коду или ссылке.') + '</p>' + friends(false) +
     '<div style="margin-top:12px">' + btn('onOut', '', L('Аккаунтдан чиқиш', 'Выйти из аккаунта')) + '</div>');
 }
 const val = id => ($(id) ? $(id).value : '');
@@ -1064,6 +1081,7 @@ Object.assign(ACT, {
   onReg() { onlSend({ t: 'reg', login: val('oLogin'), pass: val('oPass') }); },
   onOut() { try { localStorage.removeItem('akopTok'); } catch (e) {} ON.me = null; ON.ws.close(); },
   onCreate() { onlSend({ t: 'create', opts: { n: cfg.n, deck: cfg.deck, hand: cfg.hand, speed: cfg.speed }, pass: val('oRoomPass') }); },
+  onTour() { onlSend({ t: 'create', tour: 1, opts: { n: cfg.n, deck: cfg.deck, hand: cfg.hand, speed: cfg.speed }, pass: val('oRoomPass') }); },
   onJoin(id) { onlSend({ t: 'join', id: +id, pass: val('oRoomPass') }); },
   onBot() { onlSend({ t: 'addbot' }); }, onStart() { onlSend({ t: 'start' }); },
   onAdd() { onlSend({ t: 'friendAdd', login: val('oFriend') }); if ($('oFriend')) $('oFriend').value = ''; },
@@ -1122,6 +1140,12 @@ const NET = {
     if (m.rows[m.you].reset) inc('resets');
     G.lock = true;
     afterRound(meWin ? G.players[0] : null, { r: m.lastR }, m.over, meChamp ? G.players[0] : null);
+    if (m.tour) {   // friends tournament standings
+      const tb = m.tour.table, mine = tb[0].i === m.you;
+      $('endX').innerHTML = esc($('endX').textContent) + '<br>🏆 ' + (m.tour.done ? L('Турнир ғолиби: ', 'Победитель турнира: ') + '<b>' + esc(tb[0].name) + '</b>' : L('Турнир: ', 'Турнир: ') + m.tour.game + '/' + m.tour.of + L(' ўйин — кейингиси ҳозир бошланади', ' игра — следующая скоро начнётся')) +
+        '<br>' + tb.map(x => esc(x.name) + ' <b>' + x.tp + '</b>').join(' · ');
+      if (m.tour.done && mine) { P.coins += 1000; inc('tour'); save(); toast('🏆 +1000 🪙'); }
+    }
     $('oEnd').classList.add('show');
   },
   chat(m) { say(onlRel(m.from), m.s); },
