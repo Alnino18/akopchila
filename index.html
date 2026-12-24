@@ -170,6 +170,60 @@
   #top span { white-space: nowrap; }
   @media (max-width: 520px) { #hand .card { margin-left: calc(var(--w) * -.34); } #top { padding: 6px 8px; font-size: 12px; } #top b { font-size: 14px; } .ico { width: 32px; height: 32px; margin-left: 4px; } }
   .inp { width: 100%; border: 0; border-radius: 10px; padding: 9px 10px; font: inherit; margin: 4px 0; }
+  /* ---------- online window ---------- */
+  #oGen.onl .panel { position: relative; display: flex; flex-direction: column; padding: 0; overflow: hidden; max-width: 460px; max-height: 92vh; max-height: 92dvh; background: linear-gradient(180deg, #123524, #0a1f15); border: 1px solid rgba(245,197,66,.35); box-shadow: 0 20px 50px rgba(0,0,0,.6); backdrop-filter: none; }
+  #oGen.onl #genT { margin: 0; padding: 16px 60px 12px 18px; text-align: left; font-size: 20px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  #oGen.onl #genB { overflow: auto; padding: 2px 12px 16px; -webkit-overflow-scrolling: touch; }
+  #oGen.onl #genX { position: absolute; top: 10px; right: 10px; width: 38px !important; height: 38px; margin: 0 !important; padding: 0; border-radius: 50%; font-size: 16px; }
+  #oGen.onl .inp { background: rgba(0,0,0,.35); color: #fff; border: 1.5px solid rgba(255,255,255,.18); border-radius: 12px; padding: 12px; }
+  #oGen.onl .inp:focus { outline: none; border-color: var(--gold); }
+  #oGen.onl .inp::placeholder { color: rgba(255,255,255,.45); }
+  .btn.ghost.sm, .btn.sm.ghost { background: rgba(255,255,255,.12); color: #fff; }
+  .ol-card { background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 14px; margin-top: 10px; }
+  .ol-card.hero { background: linear-gradient(160deg, rgba(245,197,66,.2), rgba(245,197,66,.05)); border-color: rgba(245,197,66,.45); }
+  .ol-h { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .ol-ic { flex: 0 0 40px; height: 40px; border-radius: 12px; background: rgba(0,0,0,.3); display: grid; place-items: center; font-size: 22px; }
+  .ol-tt { flex: 1; min-width: 0; }
+  .ol-tt b { display: block; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ol-tt small { display: block; font-size: 12.5px; opacity: .72; line-height: 1.3; }
+  .ol-av { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 16px; color: #fff; position: relative; }
+  .ol-av.on::after, .ol-av.off::after { content: ''; position: absolute; right: -1px; bottom: -1px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #0f2a1d; background: #64748b; }
+  .ol-av.on::after { background: #22c55e; }
+  .ol-av.bot, .ol-av.add { background: rgba(255,255,255,.1); }
+  .ol-av.add { border: 2px dashed rgba(255,255,255,.35); color: rgba(255,255,255,.6); }
+  .ol-li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid rgba(255,255,255,.08); }
+  .ol-li.req { background: rgba(245,197,66,.12); border-radius: 12px; padding: 8px; border: 0; margin-bottom: 6px; }
+  .ol-row { display: flex; gap: 8px; align-items: stretch; margin-top: 8px; }
+  .ol-row .inp { margin: 0; flex: 1; min-width: 0; }
+  .ol-row .btn { box-shadow: none; padding: 0 18px; min-height: 46px; white-space: nowrap; }
+  .ol-row .btn:only-child, .ol-row .btn + .btn, .ol-row .btn:first-child:not(:only-child):has(+ .btn) { flex: 1; }
+  .ol-code { text-transform: uppercase; letter-spacing: 6px; text-align: center; font-weight: 800; }
+  .ol-code::placeholder { letter-spacing: 0; font-weight: 400; text-transform: none; }
+  .ol-big { width: 100%; margin-top: 12px; padding: 14px; font-size: 17px; border-radius: 14px; }
+  .ol-big[disabled] { opacity: .5; cursor: default; }
+  .ol-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .ol-chip { background: rgba(0,0,0,.3); border-radius: 999px; padding: 5px 10px; font-size: 13px; white-space: nowrap; }
+  .ol-opt { margin-top: 10px; }
+  .ol-opt > span { display: block; font-size: 12.5px; opacity: .75; margin-bottom: 4px; }
+  .ol-opt .seg button { flex: 1; padding: 9px 4px; font-size: 14px; }
+  .ol-hint { font-size: 12.5px; opacity: .75; margin: 8px 0 0; line-height: 1.35; }
+  .ol-empty { text-align: center; padding: 12px 8px; font-size: 14px; opacity: .85; line-height: 1.4; }
+  .ol-empty small { display: block; margin-top: 6px; font-size: 12.5px; opacity: .8; }
+  .ol-me { display: flex; align-items: center; gap: 10px; padding: 10px 4px 0; }
+  .ol-link { background: none; color: rgba(255,255,255,.7); text-decoration: underline; font-size: 13px; padding: 8px; }
+  .ol-codebox { text-align: center; }
+  .ol-codebox small { display: block; font-size: 12.5px; opacity: .7; }
+  .ol-codebox b { display: block; font-size: 34px; letter-spacing: 8px; padding-left: 8px; color: var(--gold); font-weight: 900; margin: 2px 0 2px; user-select: text; -webkit-user-select: text; }
+  .ol-seats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ol-seat { background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 10px 4px; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; font: inherit; }
+  .ol-seat .ol-av { flex: 0 0 auto; }
+  .ol-seat b { font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ol-seat small { font-size: 11.5px; opacity: .7; }
+  .ol-seat.empty { border-style: dashed; background: none; opacity: .75; }
+  button.ol-seat.empty { cursor: pointer; border-color: var(--gold); opacity: 1; }
+  .ol-wait { text-align: center; margin-top: 12px; padding: 12px; border-radius: 14px; background: rgba(0,0,0,.25); font-size: 14px; }
+  .ol-spin { width: 34px; height: 34px; margin: 6px auto 12px; border-radius: 50%; border: 4px solid rgba(255,255,255,.2); border-top-color: var(--gold); animation: olSpin 1s linear infinite; }
+  @keyframes olSpin { to { transform: rotate(360deg); } }
   .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #64748b; margin-right: 6px; } .dot.on { background: #22c55e; }
   #inv { position: fixed; top: 110px; left: 50%; transform: translateX(-50%); z-index: 31; display: none; background: rgba(0,0,0,.9); border: 1px solid var(--gold); padding: 10px 14px; border-radius: 12px; font-size: 14px; text-align: center; }
   #meAva.talk { outline: 3px solid #22c55e !important; outline-offset: 2px; }
@@ -904,7 +958,7 @@ function applyStyle() {
 }
 
 /* ---------- modal screens ---------- */
-function modal(title, html) { $('genT').textContent = title; $('genB').innerHTML = html; $('oGen').classList.add('show'); }
+function modal(title, html) { $('oGen').classList.remove('onl'); $('genT').textContent = title; $('genB').innerHTML = html; $('oGen').classList.add('show'); }
 $('genX').onclick = () => { $('oGen').classList.remove('show'); onlClose(); };
 const act = e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) ACT[b.dataset.a](b.dataset.v); };
 $('genB').onclick = act; $('home').onclick = act; $('nav').onclick = act;
@@ -1066,36 +1120,94 @@ function onlView() {
   if (!ON.show) return;
   const open = ON.ws && ON.ws.readyState === 1;
   const view = !open ? 'off' : !ON.me ? 'auth' : ON.room ? 'room' : 'lobby';
-  const a = document.activeElement;
-  if (view === ON.view && a && a.tagName === 'INPUT' && $('genB').contains(a)) return;   // do not wipe what is being typed
-  ON.view = view;
+  const act0 = document.activeElement;
+  if (view === ON.view && act0 && act0.tagName === 'INPUT' && $('genB').contains(act0)) return;   // do not wipe what is being typed
+  const keep = {};                                                                                 // typed text survives a redraw of the same screen
+  if (ON.last === view && $('oGen').classList.contains('onl')) $('genB').querySelectorAll('input[id]').forEach(i => keep[i.id] = i.value);
+  ON.view = ON.last = view;
+  const show = (ttl, html) => { modal(ttl, html); $('oGen').classList.add('onl'); for (const id in keep) if ($(id)) $(id).value = keep[id]; };
   const title = L('Онлайн ўйин', 'Онлайн-игра');
-  if (view === 'off') return modal(title, '<p>' + (ON.ws && ON.ws.readyState === 0 ? L('Серверга уланяпти…', 'Подключение к серверу…') :
-    L('Серверга уланиб бўлмади. Серверни ишга туширинг (node server.js) ва ўйинни http://localhost:3000 орқали очинг.', 'Не удалось подключиться. Запустите сервер (node server.js) и откройте игру по адресу http://localhost:3000.')) + '</p>' + btn('online', '', L('Қайта уриниш', 'Повторить')));
-  if (view === 'auth') return modal(title, '<input class="inp" id="oName" placeholder="' + L('Исмингиз (лотинча, ихтиёрий)', 'Ваше имя (латиницей, необязательно)') + '" maxlength="16">' +
-    '<div style="margin-top:8px">' + btn('onGuest', '', L('⚡ Паролсиз кириш', '⚡ Войти без пароля')) + '</div>' +
-    '<h3>' + L('Ёки аккаунт билан', 'Или с аккаунтом') + '</h3><input class="inp" id="oLogin" placeholder="@login" maxlength="17" autocomplete="username"><input class="inp" id="oPass" type="password" placeholder="' + L('Парол', 'Пароль') + '" maxlength="64" autocomplete="current-password">' +
-    '<div style="display:flex;gap:8px;margin-top:8px">' + btn('onLogin', '', L('Кириш', 'Войти')) + btn('onReg', '', L('Рўйхатдан ўтиш', 'Регистрация')) + '</div>');
-  const friends = inRoom => '<h3>' + L('Дўстлар', 'Друзья') + '</h3>' +
-    ON.req.map(f => '<div class="li"><span>@' + esc(f) + ' ' + L('дўст бўлмоқчи', 'хочет дружить') + '</span>' + btn('onOk', esc(f), L('Қабул', 'Принять')) + '</div>').join('') +
-    (ON.friends.map(f => '<div class="li"><span><i class="dot' + (f.on ? ' on' : '') + '"></i>@' + esc(f.login) + '</span><span>' + (inRoom && f.on ? btn('onInvite', esc(f.login), L('Таклиф', 'Пригласить')) : '') + (!inRoom && f.on ? btn('onPlayWith', esc(f.login), '▶ ' + L('Ўйнаш', 'Играть')) : '') + (inRoom ? '' : ' ' + btn('onDel', esc(f.login), '✕')) + '</span></div>').join('') || '<div class="li"><span style="opacity:.7">' + L('Ҳали дўстлар йўқ', 'Пока нет друзей') + '</span></div>') +
-    (inRoom ? '' : '<div style="display:flex;gap:8px;align-items:center"><input class="inp" id="oFriend" placeholder="@login" maxlength="17">' + btn('onAdd', '', '+') + '</div>');
-  if (view === 'room') {
-    const r = ON.room, host = r.host === ON.me;
-    return modal((r.tour ? '🏆 ' + L('Турнир · ', 'Турнир · ') + r.tour + L(' ўйин · ', ' игры · ') : '') + L('Стол №', 'Стол №') + r.id + (r.lock ? ' 🔒' : ''), '<p style="margin:0 0 6px;font-size:13px;opacity:.85">👥 ' + r.seats.length + '/' + r.opts.n + ' · 🂠 ' + r.opts.deck + ' · ✋ ' + r.opts.hand + ' · ' + (r.opts.speed === 'f' ? '⚡ 12s' : '⏱ 30s') + '</p>' +
-      '<div class="li"><span>' + L('Стол коди: ', 'Код стола: ') + '<b style="letter-spacing:2px">' + esc(r.code) + '</b></span>' + btn('onShare', '', L('📨 Дўстни чақириш', '📨 Позвать друга')) + '</div>' +
-      r.seats.map(x => '<div class="li"><span>' + (x.bot ? '🤖 ' : '') + esc(x.name) + (x.login === r.host ? ' 👑' : '') + ((ON.live || {})[x.login] || (x.login === ON.me && micOn()) ? ' 🎙️' : '') + '</span></div>').join('') +
-      '<div style="margin-top:8px"><button class="btn sm" data-a="onMic" id="roomMic">' + (micOn() ? L('🎙️ Микрофон ёқилган', '🎙️ Микрофон включён') : L('🔇 Микрофонни ёқиш', '🔇 Включить микрофон')) + '</button></div>' +
-      '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' + (host ? btn('onStart', '', L('Бошлаш', 'Начать'), r.seats.length < 2) + btn('onBot', '', '+ 🤖', r.seats.length >= r.opts.n) : '<span style="font-size:13px;opacity:.8">' + L('Стол эгаси бошлашини кутинг', 'Ждём, пока хозяин начнёт') + '</span>') + '</div>' + friends(true));
+  const B = (act, v, txt, cls, off) => '<button class="btn ' + (cls || 'sm') + '" data-a="' + act + '" data-v="' + v + '"' + (off ? ' disabled' : '') + '>' + txt + '</button>';
+  const hue = x => 'hsl(' + ([...String(x)].reduce((n, c) => n + c.charCodeAt(0), 0) * 47 % 360) + ' 55% 40%)';
+  const av = (x, cls) => '<span class="ol-av' + (cls || '') + '" style="background:' + hue(x) + '">' + esc((String(x)[0] || '?').toUpperCase()) + '</span>';
+  const head = (ic, ttl, sub, extra) => '<div class="ol-h"><span class="ol-ic">' + ic + '</span><div class="ol-tt"><b>' + ttl + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + (extra || '') + '</div>';
+  const chips = (o, have) => '<span class="ol-chip">👥 ' + (have ? have + '/' + o.n : o.n) + L(' ўйинчи', ' игр.') + '</span><span class="ol-chip">🂠 ' + o.deck + L(' карта', ' карт') + '</span><span class="ol-chip">✋ ' + o.hand + L(' тадан', ' в руке') + '</span><span class="ol-chip">' + (o.speed === 'f' ? '⚡ 12' : '⏱ 30') + L(' сония', ' сек') + '</span>';
+
+  if (view === 'off') {
+    const local = /^(localhost|127\.0\.0\.1|)$/.test(location.hostname);
+    return show(title, ON.ws && ON.ws.readyState === 0
+      ? '<div class="ol-empty"><div class="ol-spin"></div>' + L('Серверга уланяпти…', 'Подключение к серверу…') + '<small>' + L('Сервер уйқуда бўлса, уйғониши бир дақиқагача чўзилиши мумкин.', 'Если сервер спал, запуск может занять до минуты.') + '</small></div>'
+      : '<div class="ol-empty">📡 ' + L('Серверга уланиб бўлмади.', 'Не удалось подключиться к серверу.') + '<small>' + (local ? L('Серверни ишга туширинг (node server.js) ва ўйинни http://localhost:3000 орқали очинг.', 'Запустите сервер (node server.js) и откройте игру по адресу http://localhost:3000.') : L('Интернетни текширинг ва қайта уриниб кўринг.', 'Проверьте интернет и попробуйте ещё раз.')) + '</small></div>' + B('online', '', L('Қайта уриниш', 'Повторить'), 'ol-big'));
   }
-  modal(title + ' · @' + ON.me, '<h3>' + L('Очиқ столлар', 'Открытые столы') + '</h3>' +
-    (ON.rooms.map(r => '<div class="li"><span>' + (r.tour ? '🏆 ' : '') + (r.lock ? '🔒 ' : '') + '@' + esc(r.host) + ' · 👥 ' + r.have + '/' + r.n + ' · 🂠 ' + r.deck + ' · ' + (r.speed === 'f' ? '⚡' : '⏱') + '</span>' + btn('onJoin', r.id, L('Ўтириш', 'Сесть'), r.have >= r.n) + '</div>').join('') || '<div class="li"><span style="opacity:.7">' + L('Ҳозирча стол йўқ', 'Столов пока нет') + '</span></div>') +
-    '<div style="display:flex;gap:8px;align-items:center"><input class="inp" id="oCode" placeholder="' + L('Дўстингиз берган стол коди', 'Код стола от друга') + '" maxlength="5" style="text-transform:uppercase">' + btn('onCode', '', L('Кириш', 'Войти')) + '</div>' +
-    '<h3>' + L('Стол яратиш', 'Создать стол') + '</h3><p style="margin:0;font-size:13px;opacity:.85">👥 ' + cfg.n + ' · 🂠 ' + cfg.deck + ' · ✋ ' + cfg.hand + ' · ' + (cfg.speed === 'f' ? '⚡ 12s' : '⏱ 30s') + L(' (менюдаги «Стол яратиш» созламалари)', ' (настройки из «Создать стол» в меню)') + '</p>' +
-    '<input class="inp" id="oRoomPass" placeholder="' + L('Стол пароли (ёпиқ стол учун)', 'Пароль стола (для закрытого)') + '" maxlength="32">' + btn('onCreate', '', L('Яратиш', 'Создать')) + ' ' + btn('onTour', '', '🏆 ' + L('Дўстлар турнири', 'Турнир друзей')) + '<p style="margin:6px 0 0;font-size:12px;opacity:.75">' + L('Турнир: кетма-кет 3 ўйин, ғолибга 3 очко, иккинчига 1. Дўстларни код ёки ҳавола билан чақиринг.', 'Турнир: 3 игры подряд, победителю 3 очка, второму 1. Зовите друзей по коду или ссылке.') + '</p>' + friends(false) +
-    '<div style="margin-top:12px">' + btn('onOut', '', L('Аккаунтдан чиқиш', 'Выйти из аккаунта')) + '</div>');
+
+  if (view === 'auth') return show(title,
+    '<div class="ol-card hero">' + head('⚡', L('Тез кириш', 'Быстрый вход'), L('Исмингизни ёзинг ва дарҳол ўйнанг. Парол керак эмас.', 'Напишите имя и сразу играйте. Пароль не нужен.')) +
+    '<input class="inp" id="oName" placeholder="' + L('Исмингиз (лотин ҳарфларида, ихтиёрий)', 'Ваше имя (латиницей, необязательно)') + '" maxlength="16">' + B('onGuest', '', L('Ўйнашни бошлаш', 'Начать играть'), 'ol-big') + '</div>' +
+    '<div class="ol-card">' + head('🔐', L('Аккаунт билан кириш', 'Вход с аккаунтом'), L('Логин ва парол билан — дўстларингиз ҳар қандай қурилмада сақланади.', 'По логину и паролю — друзья сохраняются на любом устройстве.'), B('onAcc', '', ON.accOpen ? '▲' : '▼', 'sm ghost')) +
+    (ON.accOpen ? '<input class="inp" id="oLogin" placeholder="' + L('Логин', 'Логин') + '" maxlength="17" autocomplete="username"><input class="inp" id="oPass" type="password" placeholder="' + L('Парол', 'Пароль') + '" maxlength="64" autocomplete="current-password">' +
+      '<div class="ol-row">' + B('onLogin', '', L('Кириш', 'Войти'), '') + B('onReg', '', L('Рўйхатдан ўтиш', 'Регистрация'), 'ghost') + '</div>' : '') + '</div>');
+
+  const friends = inRoom => {
+    if (inRoom && !ON.friends.length && !ON.req.length) return '';
+    const onN = ON.friends.filter(f => f.on).length;
+    return '<div class="ol-card">' + head('👥', L('Дўстлар', 'Друзья'), ON.friends.length ? L('Онлайн: ', 'В сети: ') + onN + ' / ' + ON.friends.length : L('Дўстингиз логинини қўшинг ва бирга ўйнанг.', 'Добавьте логин друга и играйте вместе.')) +
+      ON.req.map(f => '<div class="ol-li req">' + av(f) + '<div class="ol-tt"><b>@' + esc(f) + '</b><small>' + L('дўст бўлмоқчи', 'хочет дружить') + '</small></div>' + B('onOk', esc(f), L('Қабул қилиш', 'Принять')) + '</div>').join('') +
+      ON.friends.map(f => '<div class="ol-li">' + av(f.login, f.on ? ' on' : ' off') + '<div class="ol-tt"><b>@' + esc(f.login) + '</b><small>' + (f.on ? L('онлайн', 'в сети') : L('офлайн', 'не в сети')) + '</small></div>' +
+        (f.on ? (inRoom ? B('onInvite', esc(f.login), L('Чақириш', 'Позвать')) : B('onPlayWith', esc(f.login), '▶ ' + L('Ўйнаш', 'Играть'))) : '') + (inRoom ? '' : B('onDel', esc(f.login), '✕', 'sm ghost')) + '</div>').join('') +
+      (inRoom ? '' : '<div class="ol-row"><input class="inp" id="oFriend" placeholder="' + L('Дўстингиз логини', 'Логин друга') + '" maxlength="17">' + B('onAdd', '', L('Қўшиш', 'Добавить'), '') + '</div>') + '</div>';
+  };
+
+  if (view === 'room') {
+    const r = ON.room, host = r.host === ON.me, free = Math.max(0, r.opts.n - r.seats.length);
+    const seat = x => '<div class="ol-seat">' + (x.bot ? '<span class="ol-av bot">🤖</span>' : av(x.login || x.name)) + '<b>' + esc(x.name) + '</b><small>' +
+      (x.bot ? L('бот', 'бот') : x.login === r.host ? '👑 ' + L('стол эгаси', 'хозяин') : x.login === ON.me ? L('сиз', 'вы') : L('ўйинчи', 'игрок')) + ((ON.live || {})[x.login] || (x.login === ON.me && micOn()) ? ' 🎙️' : '') + '</small></div>';
+    const empty = k => host && !k ? '<button class="ol-seat empty" data-a="onBot"><span class="ol-av add">＋</span><b>' + L('Бот қўшиш', 'Добавить бота') + '</b><small>🤖</small></button>'
+      : '<div class="ol-seat empty"><span class="ol-av add">?</span><b>' + L('Бўш жой', 'Свободно') + '</b><small>&nbsp;</small></div>';
+    return show((r.tour ? '🏆 ' + L('Турнир', 'Турнир') : L('Стол', 'Стол')) + ' №' + r.id + (r.lock ? ' 🔒' : ''),
+      '<div class="ol-card hero"><div class="ol-codebox"><small>' + L('Стол коди', 'Код стола') + '</small><b>' + esc(r.code) + '</b></div>' +
+      B('onShare', '', '📨 ' + L('Дўстни чақириш', 'Позвать друга'), 'ol-big') +
+      '<p class="ol-hint" style="text-align:center">' + L('Ҳаволани юборинг — дўстингиз бир босишда шу столга ўтиради.', 'Отправьте ссылку — друг сядет за этот стол в один клик.') + '</p></div>' +
+      '<div class="ol-card">' + head('🪑', L('Ўйинчилар', 'Игроки') + ' · ' + r.seats.length + '/' + r.opts.n, '') +
+      '<div class="ol-seats">' + r.seats.map(seat).join('') + Array.from({ length: free }, (_, k) => empty(k)).join('') + '</div>' +
+      '<div class="ol-chips" style="margin-top:10px">' + chips(r.opts) + (r.tour ? '<span class="ol-chip">🏆 ' + r.tour + L(' ўйин', ' игры') + '</span>' : '') + '</div></div>' +
+      '<button class="btn ghost ol-big" data-a="onMic" id="roomMic">' + (micOn() ? L('🎙️ Микрофон ёқилган', '🎙️ Микрофон включён') : L('🔇 Микрофонни ёқиш', '🔇 Включить микрофон')) + '</button>' +
+      (host ? B('onStart', '', '▶ ' + L('Ўйинни бошлаш', 'Начать игру'), 'ol-big', r.seats.length < 2) + (r.seats.length < 2 ? '<p class="ol-hint" style="text-align:center">' + L('Бошлаш учун камида 2 ўйинчи керак: дўстни чақиринг ёки бот қўшинг.', 'Нужно минимум 2 игрока: позовите друга или добавьте бота.') + '</p>' : '')
+        : '<div class="ol-wait">⏳ ' + L('Стол эгаси ўйинни бошлашини кутинг', 'Ждём, пока хозяин начнёт игру') + '</div>') +
+      friends(true) + B('onLeaveRoom', '', L('Столдан чиқиш', 'Выйти из-за стола'), 'ghost ol-big'));
+  }
+
+  const sb = (k, v, txt) => '<button data-a="onOpt" data-v="' + k + ':' + v + '"' + (String(cfg[k]) === String(v) ? ' class="on"' : '') + '>' + (txt || v) + '</button>';
+  const opt = (lbl, k, vals) => '<div class="ol-opt"><span>' + lbl + '</span><div class="seg">' + vals.map(v => Array.isArray(v) ? sb(k, v[0], v[1]) : sb(k, v)).join('') + '</div></div>';
+  const tour = !!ON.tourSel;
+  show(title,
+    '<div class="ol-me">' + av(ON.me, ' on') + '<div class="ol-tt"><b>@' + esc(ON.me) + '</b><small>' + L('сиз онлайнсиз', 'вы в сети') + '</small></div><button class="ol-link" data-a="onOut">' + L('Чиқиш', 'Выйти') + '</button></div>' +
+
+    '<div class="ol-card hero">' + head('🎮', L('Янги стол очиш', 'Открыть новый стол'), L('Стол очинг ва дўстларни код ёки ҳавола билан чақиринг.', 'Откройте стол и позовите друзей по коду или ссылке.')) +
+    '<div class="ol-chips">' + chips(cfg) + (ON.pass ? '<span class="ol-chip">🔒</span>' : '') + B('onOptToggle', '', ON.optOpen ? L('Ёпиш ▲', 'Свернуть ▲') : '⚙ ' + L('Ўзгартириш', 'Изменить'), 'sm ghost') + '</div>' +
+    (ON.optOpen ? opt(t('players'), 'n', [2, 3, 4, 5, 6]) + opt(t('deck'), 'deck', [[36, '36' + L(' карта', ' карт')], [72, '72' + L(' карта', ' карты')]]) + opt(t('hand'), 'hand', [4, 5, 6]) +
+      opt(L('Юриш вақти', 'Время на ход'), 'speed', [['n', '⏱ 30' + L(' сония', ' сек')], ['f', '⚡ 12' + L(' сония', ' сек')]]) +
+      '<div class="ol-opt"><span>' + L('Парол (ихтиёрий) — фақат паролни билганлар киради', 'Пароль (необязательно) — войдут только знающие его') + '</span><input class="inp" id="oRoomPass" style="margin:0" placeholder="' + L('Паролсиз — очиқ стол', 'Без пароля — открытый стол') + '" maxlength="32" value="' + esc(ON.pass || '') + '"></div>' : '') +
+    '<div class="ol-opt"><span>' + L('Ўйин тури', 'Тип игры') + '</span><div class="seg"><button data-a="onKind" data-v="0"' + (tour ? '' : ' class="on"') + '>🎮 ' + L('Оддий ўйин', 'Обычная') + '</button><button data-a="onKind" data-v="1"' + (tour ? ' class="on"' : '') + '>🏆 ' + L('Турнир', 'Турнир') + '</button></div></div>' +
+    (tour ? '<p class="ol-hint">' + L('Турнир — кетма-кет 3 ўйин: ғолибга 3 очко, иккинчи ўринга 1 очко.', 'Турнир — 3 игры подряд: победителю 3 очка, второму месту 1.') + '</p>' : '') +
+    B('onMake', '', tour ? '🏆 ' + L('Турнир столини очиш', 'Открыть турнирный стол') : '＋ ' + L('Стол очиш', 'Открыть стол'), 'ol-big') + '</div>' +
+
+    '<div class="ol-card">' + head('🔑', L('Код билан кириш', 'Войти по коду'), L('Дўстингиз юборган 5 белгили кодни ёзинг.', 'Введите код из 5 символов от друга.')) +
+    '<div class="ol-row"><input class="inp ol-code" id="oCode" placeholder="' + L('Стол коди', 'Код стола') + '" maxlength="5" autocapitalize="characters" autocomplete="off">' + B('onCode', '', L('Кириш', 'Войти'), '') + '</div></div>' +
+
+    '<div class="ol-card">' + head('🪑', L('Очиқ столлар', 'Открытые столы'), ON.rooms.length ? L('Бўш жойи бор столга ўтиринг.', 'Садитесь за стол со свободным местом.') : '') +
+    (ON.rooms.map(r => '<div class="ol-li">' + av(r.host) + '<div class="ol-tt"><b>' + (r.tour ? '🏆 ' : '') + (r.lock ? '🔒 ' : '') + '@' + esc(r.host) + '</b><small>👥 ' + r.have + '/' + r.n + ' · 🂠 ' + r.deck + ' · ' + (r.speed === 'f' ? '⚡ 12' : '⏱ 30') + L(' сония', ' сек') + '</small></div>' +
+      B('onJoin', r.id, r.have >= r.n ? L('Тўла', 'Полный') : L('Ўтириш', 'Сесть'), 'sm', r.have >= r.n) + '</div>' +
+      (ON.ask === r.id ? '<div class="ol-row" style="margin:0 0 8px"><input class="inp" id="oJoinPass" placeholder="' + L('Стол пароли', 'Пароль стола') + '" maxlength="32">' + B('onJoinPass', r.id, L('Кириш', 'Войти'), '') + '</div>' : '')).join('')
+      || '<div class="ol-empty">' + L('Ҳозир очиқ стол йўқ.', 'Сейчас открытых столов нет.') + '<small>' + L('Биринчи бўлиб стол очинг — юқоридаги тугма билан.', 'Откройте стол первым — кнопкой выше.') + '</small></div>') + '</div>' +
+    friends(false));
 }
 const val = id => ($(id) ? $(id).value : '');
+const roomPass = () => ($('oRoomPass') ? val('oRoomPass') : ON.pass || '');
+const onlRedraw = () => { ON.view = ''; onlView(); };
+function segSync() {   // the menu's own switches follow what was picked in the online window
+  const ids = { n: 'sPl', deck: 'sDeck', hand: 'sHand', speed: 'sSpeed' };
+  for (const k in ids) [...$(ids[k]).children].forEach(b => b.classList.toggle('on', String(cfg[k]) === (b.dataset.v || b.textContent)));
+}
 Object.assign(ACT, {
   online() { ON.show = true; ON.view = ''; onlConnect(); onlView(); if (ON.ws && ON.ws.readyState === 1 && ON.me) onlSend({ t: 'rooms' }); },
   onLogin() { onlSend({ t: 'login', login: val('oLogin'), pass: val('oPass') }); },
@@ -1111,12 +1223,23 @@ Object.assign(ACT, {
   },
   onReg() { onlSend({ t: 'reg', login: val('oLogin'), pass: val('oPass') }); },
   onOut() { try { localStorage.removeItem('akopTok'); } catch (e) {} ON.me = null; ON.ws.close(); },
-  onCreate() { onlSend({ t: 'create', opts: { n: cfg.n, deck: cfg.deck, hand: cfg.hand, speed: cfg.speed }, pass: val('oRoomPass') }); },
-  onTour() { onlSend({ t: 'create', tour: 1, opts: { n: cfg.n, deck: cfg.deck, hand: cfg.hand, speed: cfg.speed }, pass: val('oRoomPass') }); },
-  onJoin(id) { onlSend({ t: 'join', id: +id, pass: val('oRoomPass') }); },
+  onCreate() { onlSend({ t: 'create', opts: { n: cfg.n, deck: cfg.deck, hand: cfg.hand, speed: cfg.speed }, pass: roomPass() }); },
+  onTour() { onlSend({ t: 'create', tour: 1, opts: { n: cfg.n, deck: cfg.deck, hand: cfg.hand, speed: cfg.speed }, pass: roomPass() }); },
+  onMake() { if (ON.tourSel) ACT.onTour(); else ACT.onCreate(); },
+  onOpt(v) { const i = v.indexOf(':'), k = v.slice(0, i), x = v.slice(i + 1); cfg[k] = k === 'speed' ? x : +x; segSync(); onlRedraw(); },
+  onKind(v) { ON.tourSel = v === '1'; onlRedraw(); },
+  onOptToggle() { ON.pass = roomPass(); ON.optOpen = !ON.optOpen; onlRedraw(); },
+  onAcc() { ON.accOpen = !ON.accOpen; onlRedraw(); if (ON.accOpen && $('oLogin')) $('oLogin').focus(); },
+  onJoin(id) {   // a locked table first asks for its password, right under its row
+    const r = ON.rooms.find(x => x.id === +id);
+    if (r && r.lock && ON.ask !== r.id) { ON.ask = r.id; onlRedraw(); if ($('oJoinPass')) $('oJoinPass').focus(); return; }
+    onlSend({ t: 'join', id: +id, pass: val('oJoinPass') });
+  },
+  onJoinPass(id) { onlSend({ t: 'join', id: +id, pass: val('oJoinPass') }); },
+  onLeaveRoom() { onlLeave(); onlRedraw(); onlSend({ t: 'rooms' }); },
   onBot() { onlSend({ t: 'addbot' }); }, onStart() { onlSend({ t: 'start' }); },
   onAdd() { onlSend({ t: 'friendAdd', login: val('oFriend') }); if ($('oFriend')) $('oFriend').value = ''; },
-  onOk(f) { onlSend({ t: 'friendOk', login: f }); }, onDel(f) { onlSend({ t: 'friendDel', login: f }); },
+  onOk(f) { onlSend({ t: 'friendOk', login: f }); }, onDel(f) { if (confirm(L('@' + f + ' дўстлар рўйхатидан ўчирилсинми?', 'Удалить @' + f + ' из друзей?'))) onlSend({ t: 'friendDel', login: f }); },
   onInvite(f) { onlSend({ t: 'invite', login: f }); toast(L('Таклиф юборилди', 'Приглашение отправлено')); }
 });
 
