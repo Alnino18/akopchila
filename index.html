@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <title>Akopchila</title>
 <style>
-  :root { --s-cards:url(assets/cards.png); --s-avatars:url(assets/avatars.png); --s-fx:url(assets/fx.png); --s-buttons:url(assets/buttons.png);
+  :root { --s-cards:url(assets/cards4.png); --s-avatars:url(assets/avatars.png); --s-fx:url(assets/fx.png); --s-buttons:url(assets/buttons.png);
     --felt:#14532d; --felt2:#0b3a1f; --gold:#f5c542; --ink:#1b1b1f; --red:#c81e2b; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; margin: 0; }
@@ -292,6 +292,7 @@
 const LIMIT = 108;
 const SUITS = ['♠', '♥', '♣', '♦'];
 const RED = { '♥': 1, '♦': 1 };
+const COL = { '♠': '#1b1b1f', '♥': '#c81e2b', '♣': '#16963c', '♦': '#1e69e1' };   // four-colour deck
 const R36 = ['6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 const R52 = ['2', '3', '4', '5'].concat(R36);
 const POINTS = { J: 2, Q: 20, K: 4, A: 11 };
@@ -539,7 +540,7 @@ function askSuit() {
   $('suits').innerHTML = '';
   SUITS.forEach(s => {
     const b = document.createElement('button');
-    b.textContent = s; b.style.color = RED[s] ? 'var(--red)' : 'var(--ink)';
+    b.textContent = s; b.style.color = COL[s];
     b.onclick = () => {
       $('oSuit').classList.remove('show');
       G.suit = s; G.msg = t('chose', { n: t('you'), s });
@@ -639,7 +640,7 @@ function render() {
 
   const pile = $('pile'), top = G.pile[G.pile.length - 1];
   if (pile.dataset.k !== cardTxt(top) + G.pile.length) { pile.innerHTML = ''; pile.appendChild(cardEl(top)); pile.dataset.k = cardTxt(top) + G.pile.length; }
-  $('suitBox').textContent = G.suit; $('suitBox').style.color = RED[G.suit] ? 'var(--red)' : 'var(--ink)';
+  $('suitBox').textContent = G.suit; $('suitBox').style.color = COL[G.suit];
   $('deck').querySelector('.cnt').textContent = G.deck.length;
   $('msg').innerHTML = (G.msg || '&nbsp;') + (G.pending ? ' <span id="pend">+' + G.pending + '</span>' : '');
 
@@ -1005,7 +1006,7 @@ function onlCard(c) {
   $('suits').innerHTML = '';
   SUITS.forEach(s => {
     const b = document.createElement('button');
-    b.textContent = s; b.style.color = RED[s] ? 'var(--red)' : 'var(--ink)';
+    b.textContent = s; b.style.color = COL[s];
     b.onclick = () => { $('oSuit').classList.remove('show'); go(s); };
     $('suits').appendChild(b);
   });
