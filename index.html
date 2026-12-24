@@ -86,7 +86,7 @@
   #deck .cnt { position: absolute; bottom: -22px; left: 0; right: 0; text-align: center; font-size: 13px; opacity: .85; }
   #deck.hint .card { animation: pulse 1s infinite; border-radius: 10px; }
   @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(245,197,66,.7); } }
-  #pile .card { animation: drop .25s ease-out; }
+  #pile .card { animation: drop .3s ease-out; }
   @keyframes drop { from { transform: translateY(-40px) scale(1.15) rotate(-8deg); opacity: .3; } }
 
   #me { padding: 6px 8px 12px; }
@@ -322,7 +322,7 @@ const T = {
     cName: 'Ўйинчи', cRound: 'Раунд', cTotal: 'Жами', reset: '107 → 0!', outN: 'чиқди',
     rules: [
       'Масти ёки қиймати бир хил картани ташланг. Юриш бўлмаса — колодадан битта олинг.',
-      'K♠ — кейинги ўйинчи 4 та карта олади ва юришни ўтказади.',
+      'K♠ — кейинги ўйинчи 5 та карта олади ва юришни ўтказади.',
       '6 ва 7 — кейинги ўйинчи 1 ёки 2 та олади, агар шундай карта билан ёпмаса.',
       'Дамани (Q) исталган картага қўйиш мумкин — мастни ўзингиз танлайсиз.',
       'Туз (A) — кейинги ўйинчи юришни ўтказади. 8 ни ўзингиз ёпишингиз шарт.',
@@ -342,7 +342,7 @@ const T = {
     cName: 'Игрок', cRound: 'Раунд', cTotal: 'Всего', reset: '107 → 0!', outN: 'выбыл',
     rules: [
       'Кладите карту той же масти или того же достоинства. Нет хода — возьмите одну из колоды.',
-      'K♠ — следующий игрок берёт 4 карты и пропускает ход.',
+      'K♠ — следующий игрок берёт 5 карт и пропускает ход.',
       '6 и 7 — следующий берёт 1 или 2 карты, если не покроет такой же.',
       'Даму (Q) можно положить на любую карту — масть выбираете вы.',
       'Туз (A) — следующий пропускает ход. Восьмёрку нужно покрыть самому.',
@@ -403,7 +403,7 @@ $('bMenu').onclick = () => { clearTimeout(timer); G = null; $('game').style.disp
 
 /* ---------- engine ---------- */
 let timer = 0;
-const later = (f, ms) => { clearTimeout(timer); timer = setTimeout(f, (ms || 900) * (cfg.speed === 'f' ? .55 : 1)); };
+const later = (f, ms) => { clearTimeout(timer); timer = setTimeout(f, (ms || 1300) * (cfg.speed === 'f' ? .7 : 1)); };
 const pts = c => c.r === '9' ? 0 : POINTS[c.r] || +c.r;   // a nine left in hand costs nothing
 const name = p => p.bot ? p.name : t('you');
 const cardTxt = c => c.r + c.s;
@@ -433,6 +433,7 @@ function newRound() {
   G.pending = 0; G.pendRank = ''; G.mustCover = false; G.hasDrawn = false; G.lock = false;
   G.cur = nextOf(G.dealer, 1);
   G.msg = '';
+  G.fresh = true;   // cards are still being dealt: the first bot waits for them
   startTurn();
 }
 
@@ -458,7 +459,7 @@ function draw(p, n) {
 // players who reached 108 are out and get skipped
 function nextOf(i, n) { for (let k = 0; k < n; k++) do { i = (i + 1) % G.players.length; } while (G.players[i].out); return i; }
 const advance = n => { G.cur = nextOf(G.cur, n); };
-function endTurn(n) { G.mustCover = false; advance(n); later(startTurn, 700); }
+function endTurn(n) { G.mustCover = false; advance(n); later(startTurn, 1000); }
 
 function startTurn() {
   if (!G) return;
@@ -469,7 +470,8 @@ function startTurn() {
     G.msg = t('drew', { n: name(p), k }); G.pending = 0; G.lock = true;
     render(); return endTurn(1);
   }
-  if (p.bot) { G.lock = true; render(); return later(botMove); }
+  if (p.bot) { G.lock = true; const w = G.fresh ? 3000 : 0; G.fresh = false; render(); return later(botMove, w); }
+  G.fresh = false;
   if (G.pending) G.msg = t('mustTake', { k: G.pending, r: G.pendRank });
   else if (G.mustCover) G.msg = t('cover');
   else if (!p.hand.some(canPlay)) G.msg = t('noMove');
@@ -482,18 +484,18 @@ function play(p, c, suitChoice) {
   G.msg = t('played', { n: name(p), c: cardTxt(c) });
   beep(p.hand.length ? 520 : 880, p.hand.length ? .1 : .4);
   if (!p.bot) onPlayed(c);
-  if (!p.hand.length && c.r !== '8') { render(); return later(() => endRound(p, c), 800); }   // a last 8 still has to be covered
+  if (!p.hand.length && c.r !== '8') { render(); return later(() => endRound(p, c), 1200); }   // a last 8 still has to be covered
   const nx = G.players[nextOf(G.cur, 1)];
   switch (c.r) {
     case 'Q':
       if (p.bot) { G.suit = suitChoice; G.msg = t('chose', { n: name(p), s: G.suit }); break; }
       render(); return askSuit();
     case 'A': G.msg += ' · ' + t('skip', { n: name(nx) }); render(); return endTurn(2);
-    case '8': G.mustCover = true; render(); return later(startTurn, 700);
+    case '8': G.mustCover = true; render(); return later(startTurn, 1000);
     case '6': G.pending += 1; G.pendRank = '6'; break;
     case '7': G.pending += 2; G.pendRank = '7'; break;
     case 'K':
-      if (c.s === '♠') { const k = draw(nx, 4); G.msg += ' · ' + t('drew', { n: name(nx), k }); render(); return endTurn(2); }
+      if (c.s === '♠') { const k = draw(nx, 5); G.msg += ' · ' + t('drew', { n: name(nx), k }); render(); return endTurn(2); }
   }
   render(); endTurn(1);
 }
@@ -503,8 +505,9 @@ function botMove() {
   const p = G.players[G.cur];
   let ok = p.hand.filter(canPlay);
   if (!ok.length && !G.pending) {
-    do { if (!draw(p, 1)) break; ok = p.hand.filter(canPlay); } while (!ok.length && G.mustCover);
-    if (!ok.length) { if (!p.hand.length) return endRound(p, G.pile[G.pile.length - 1]); G.msg = t('passed', { n: name(p) }); render(); return endTurn(1); }
+    // one card at a time, with a pause, so everybody sees the draw before the move
+    if ((!G.hasDrawn || G.mustCover) && draw(p, 1)) { G.hasDrawn = true; G.msg = t('drew', { n: name(p), k: 1 }); render(); return later(botMove, 900); }
+    { if (!p.hand.length) return endRound(p, G.pile[G.pile.length - 1]); G.msg = t('passed', { n: name(p) }); render(); return endTurn(1); }
   }
   // keep queens for later, dump expensive cards first
   ok.sort((a, b) => (a.r === 'Q') - (b.r === 'Q') || pts(b) - pts(a));
@@ -911,7 +914,7 @@ const STAGES = ['1/4', '1/2', L('Финал', 'Финал')];
 const TABLES = [[2, 100, 'n', 36], [4, 100, 'f', 36], [3, 500, 'n', 36], [6, 500, 'f', 72], [4, 1000, 'n', 72], [5, 1000, 'f', 36], [2, 5000, 'n', 36], [4, 5000, 'f', 72]];
 const TUT = [
   [['9♥', '9♠', '5♠'], 'Масти ёки қиймати бир хил картани ташланг. Юриш бўлмаса — колодадан битта олинг.', 'Кладите карту той же масти или того же достоинства. Нет хода — возьмите одну из колоды.'],
-  [['K♠'], 'Пика қироли: кейинги ўйинчи 4 та карта олади ва юришни ўтказади.', 'Король пик: следующий игрок берёт 4 карты и пропускает ход.'],
+  [['K♠'], 'Пика қироли: кейинги ўйинчи 5 та карта олади ва юришни ўтказади.', 'Король пик: следующий игрок берёт 5 карт и пропускает ход.'],
   [['6♦', '7♣'], '6 — кейинги ўйинчи 1 та, 7 — 2 та карта олади. Худди шундай карта билан ёпса, жарима кейингисига ўтади.', '6 — следующий берёт 1 карту, 7 — 2 карты. Если покрыть такой же, штраф переходит дальше.'],
   [['Q♥'], 'Дамани исталган картага қўйиш мумкин — мастни ўзингиз танлайсиз.', 'Даму можно положить на любую карту — масть выбираете вы.'],
   [['A♣', '8♠'], 'Туз — кейинги ўйинчи юришни ўтказади. 8 ни ўзингиз ёпишингиз шарт: карта топилгунча колодадан оласиз.', 'Туз — следующий пропускает ход. Восьмёрку нужно покрыть самому: берите из колоды, пока не найдёте карту.'],
@@ -1302,7 +1305,7 @@ ACT.install = () => {
 };
 </script>
 <style>
-  .flyc { position: fixed !important; z-index: 18; pointer-events: none; margin: 0 !important; animation: none !important; filter: none !important; transition: left .3s cubic-bezier(.3,.7,.3,1), top .3s cubic-bezier(.3,.7,.3,1), transform .3s; }
+  .flyc { position: fixed !important; z-index: 18; pointer-events: none; margin: 0 !important; animation: none !important; filter: none !important; transition: left .55s cubic-bezier(.33,.9,.4,1), top .55s cubic-bezier(.33,.9,.4,1), transform .55s ease-out; box-shadow: 0 10px 18px rgba(0,0,0,.45); }
   .react { position: fixed; z-index: 22; pointer-events: none; font-size: 58px; line-height: 1; transform: translate(-50%, -50%); animation: reactPop 2.3s ease-out forwards; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
   @keyframes reactPop { 0% { transform: translate(-50%,-50%) scale(0); } 12% { transform: translate(-50%,-50%) scale(1.35) rotate(-8deg); } 22% { transform: translate(-50%,-50%) scale(1) rotate(6deg); } 40%, 60% { transform: translate(-50%,-58%) scale(1.08) rotate(-4deg); } 50%, 72% { transform: translate(-50%,-50%) scale(1) rotate(4deg); } 88% { opacity: 1; } 100% { transform: translate(-50%,-50%) scale(.6); opacity: 0; } }
   #banner { position: fixed; left: 50%; top: 34%; z-index: 21; pointer-events: none; display: none; white-space: nowrap; font-size: clamp(34px, 11vw, 64px); font-weight: 900; letter-spacing: 1px; color: #ffd84a; -webkit-text-stroke: 2px #7a3a00; text-shadow: 0 4px 0 #7a3a00, 0 8px 18px rgba(0,0,0,.6); }
@@ -1353,14 +1356,14 @@ ACT.install = () => {
       document.body.appendChild(el); el.getBoundingClientRect();
       el.style.left = (to.left + to.width / 2 - w / 2) + 'px'; el.style.top = (to.top + to.height / 2 - h / 2) + 'px';
       if (to.spin) el.style.transform = 'rotate(' + to.spin + 'deg)';
-      setTimeout(() => { el.remove(); if (done) done(); }, 310);
+      setTimeout(() => { el.remove(); if (done) done(); }, 570);
     }, delay || 0);
   }
-  function dealTo(i, k, step) {
+  function dealTo(i, k, step, wait) {
     const dk = $('deck').querySelector('.card'), to = rectOf(i);
     if (!dk || !to) return;
     const from = dk.getBoundingClientRect();
-    for (let j = 0; j < Math.min(k, 5); j++) flyCard(dk.cloneNode(), from, { left: to.left, top: to.top, width: to.width, height: to.height, w: Math.min(from.width, 64) }, j * (step || 90));
+    for (let j = 0; j < Math.min(k, 5); j++) flyCard(dk.cloneNode(), from, { left: to.left, top: to.top, width: to.width, height: to.height, w: Math.min(from.width, 64) }, (wait || 0) + j * (step || 170));
   }
 
   let prev = null;
@@ -1378,7 +1381,7 @@ ACT.install = () => {
       let n = 0; try { n = +localStorage.getItem('akopHint') || 0; if (n < 3) localStorage.setItem('akopHint', n + 1); } catch (e) {}
       if (n < 3) setTimeout(() => { if (G) toast(L('👆 Рақиб аватарини босинг — помидор 🍅, тапок 👟 ёки совға 🎁 юборасиз', '👆 Нажмите на аватар соперника — помидор 🍅, тапок 👟 или подарок 🎁')); }, 1800);
     }
-    if (!calm && !same) now.n.forEach((k, i) => { if (k) dealTo(i, 3, 110); });          // a new deal
+    if (!calm && !same) { const seats = now.n.map((k, i) => k ? i : -1).filter(i => i >= 0); seats.forEach((i, a) => dealTo(i, Math.min(now.n[i], 5), seats.length * 110, a * 110)); }   // a new deal: one card to each player in turn
     else if (same) {
       const gained = [];
       now.n.forEach((k, i) => { if (k > prev.n[i]) { gained.push(i); if (!calm) dealTo(i, k - prev.n[i]); } });
@@ -1390,10 +1393,10 @@ ACT.install = () => {
           pc.style.visibility = 'hidden';
           const show = () => { pc.style.visibility = ''; };
           flyCard(pc.cloneNode(true), from, { left: to.left, top: to.top, width: to.width, height: to.height, w: to.width, spin: who ? 360 : 0 }, 0, show);
-          setTimeout(show, 600);
+          setTimeout(show, 900);
         }
         if (top.r === 'K' && top.s === '♠') {
-          banner('+4!');
+          banner('+5!');
           if (!G.online) gained.forEach(i => { if (i) setTimeout(() => react(i, '😡'), 500); else { const b = 1 + Math.floor(Math.random() * (G.players.length - 1)); setTimeout(() => react(b, '😂'), 500); } });
         } else if (top.r === '7') banner('+' + G.pending + '!');
         else if (top.r === '6') banner('+' + G.pending + '!');

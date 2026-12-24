@@ -151,6 +151,7 @@ function newRound(r) {
   g.suit = g.pile[0].s;
   g.pending = 0; g.pendRank = ''; g.mustCover = false; g.hasDrawn = false; g.msg = [];
   g.cur = nextOf(r, g.dealer, 1);
+  g.fresh = true;   // clients are still showing the deal
   startTurn(r);
 }
 function later(r, f, ms) { clearTimeout(r.game.timer); r.game.timer = setTimeout(() => { if (rooms.has(r.id) && r.state === 'play') f(r); }, ms); }
@@ -158,7 +159,7 @@ function endTurn(r, n) {
   const g = r.game;
   g.mustCover = false; g.busy = true;
   g.cur = nextOf(r, g.cur, n);
-  later(r, startTurn, 700);
+  later(r, startTurn, 1000);
 }
 function startTurn(r) {
   const g = r.game, p = r.seats[g.cur];
@@ -170,23 +171,24 @@ function startTurn(r) {
   }
   pushState(r);
   const absent = p.bot || !online.has(p.login);
-  later(r, botMove, absent ? 1000 : (r.opts.speed === 'f' ? 12 : 30) * 1000 + 2500);
+  const fresh = g.fresh; g.fresh = false;
+  later(r, botMove, absent ? (fresh ? 3200 : 1500) : (r.opts.speed === 'f' ? 12 : 30) * 1000 + 2500);
 }
 function play(r, p, c, suit) {
   const g = r.game;
   p.hand.splice(p.hand.indexOf(c), 1);
   g.pile.push(c); g.suit = c.s; g.mustCover = false; g.hasDrawn = false; g.busy = true;
   g.msg = [['played', { n: p.name, c: txt(c) }]];
-  if (!p.hand.length && c.r !== '8') { pushState(r); return later(r, () => endRound(r, p, c), 900); }   // a last 8 still has to be covered
+  if (!p.hand.length && c.r !== '8') { pushState(r); return later(r, () => endRound(r, p, c), 1200); }   // a last 8 still has to be covered
   const nx = r.seats[nextOf(r, g.cur, 1)];
   switch (c.r) {
     case 'Q': g.suit = SUITS.includes(suit) ? suit : c.s; g.msg.push(['chose', { n: p.name, s: g.suit }]); break;
     case 'A': g.msg.push(['skip', { n: nx.name }]); pushState(r); return endTurn(r, 2);
-    case '8': g.mustCover = true; pushState(r); return later(r, startTurn, 700);
+    case '8': g.mustCover = true; pushState(r); return later(r, startTurn, 1000);
     case '6': g.pending += 1; g.pendRank = '6'; break;
     case '7': g.pending += 2; g.pendRank = '7'; break;
     case 'K':
-      if (c.s === '♠') { const k = draw(g, nx, 4); g.msg.push(['drew', { n: nx.name, k }]); pushState(r); return endTurn(r, 2); }
+      if (c.s === '♠') { const k = draw(g, nx, 5); g.msg.push(['drew', { n: nx.name, k }]); pushState(r); return endTurn(r, 2); }
   }
   pushState(r); endTurn(r, 1);
 }
@@ -200,8 +202,8 @@ function botMove(r) {   // also used when a human runs out of time or is disconn
   const g = r.game, p = r.seats[g.cur];
   let ok = p.hand.filter(c => canPlay(g, c));
   if (!ok.length && !g.pending) {
-    do { if (!draw(g, p, 1)) break; ok = p.hand.filter(c => canPlay(g, c)); } while (!ok.length && g.mustCover);
-    if (!ok.length) return passTurn(r, p);
+    // one card at a time, with a pause, so everybody sees the draw before the move
+    if ((!g.hasDrawn || g.mustCover) && draw(g, p, 1)) { g.hasDrawn = true; g.msg = [['drew', { n: p.name, k: 1 }]]; pushState(r); return later(r, botMove, 900); }
   }
   if (!ok.length) return passTurn(r, p);
   ok.sort((a, b) => (a.r === 'Q') - (b.r === 'Q') || pts(b) - pts(a));
