@@ -954,7 +954,7 @@ const ACT = {
 };
 function home() {
   $('prof').innerHTML = '<i class="ava" style="' + spr('avatars', 3, 2, 5) + '"></i><div><b>' + L('Сиз', 'Вы') + '</b> · ' + rank() + '<br>' + L('Даража ', 'Уровень ') + level() + ' · ' + P.xp + ' XP · 🪙 ' + P.coins + '</div>';
-  const B = [['online', '🌐', L('Онлайн ўйин', 'Онлайн-игра')], ['install', '📲', L('Илова қилиб ўрнатиш', 'Установить как приложение')], ['quick', '⚡', L('Тез ўйин', 'Быстрая игра')], ['setup', '🃏', L('Стол яратиш', 'Создать стол')], ['tables', '📋', L('Столлар', 'Столы')], ['tour', '🏆', L('Турнирлар', 'Турниры')],
+  const B = [['online', '🌐', L('Онлайн ўйин', 'Онлайн-игра')], ['install', '📲', L('Илова қилиб ўрнатиш', 'Установить как приложение')], ['quick', '⚡', L('Тез ўйин', 'Быстрая игра')], ['duel', '⚔️', L('1 га 1 дуэл', 'Дуэль 1 на 1')], ['setup', '🃏', L('Стол яратиш', 'Создать стол')], ['tables', '📋', L('Столлар', 'Столы')], ['tour', '🏆', L('Турнирлар', 'Турниры')],
     ['tutor', '🎓', 'Устоз'], ['shop', '🎨', L('Дўкон', 'Магазин')], ['bonus', '🎁', L('Кунлик совға', 'Подарок дня')], ['quests', '✅', L('Вазифалар', 'Задания')], ['ach', '🏅', L('Ютуқлар', 'Достижения')], ['top', '👑', L('Шараф тахтаси', 'Доска почёта')]];
   $('home').innerHTML = B.map(b => '<button class="hb" data-a="' + b[0] + '"><span>' + b[1] + '</span>' + b[2] + '</button>').join('');
 }
@@ -1031,7 +1031,7 @@ function onlView() {
     '<div style="display:flex;gap:8px;margin-top:8px">' + btn('onLogin', '', L('Кириш', 'Войти')) + btn('onReg', '', L('Рўйхатдан ўтиш', 'Регистрация')) + '</div>');
   const friends = inRoom => '<h3>' + L('Дўстлар', 'Друзья') + '</h3>' +
     ON.req.map(f => '<div class="li"><span>@' + esc(f) + ' ' + L('дўст бўлмоқчи', 'хочет дружить') + '</span>' + btn('onOk', esc(f), L('Қабул', 'Принять')) + '</div>').join('') +
-    (ON.friends.map(f => '<div class="li"><span><i class="dot' + (f.on ? ' on' : '') + '"></i>@' + esc(f.login) + '</span><span>' + (inRoom && f.on ? btn('onInvite', esc(f.login), L('Таклиф', 'Пригласить')) : '') + (inRoom ? '' : ' ' + btn('onDel', esc(f.login), '✕')) + '</span></div>').join('') || '<div class="li"><span style="opacity:.7">' + L('Ҳали дўстлар йўқ', 'Пока нет друзей') + '</span></div>') +
+    (ON.friends.map(f => '<div class="li"><span><i class="dot' + (f.on ? ' on' : '') + '"></i>@' + esc(f.login) + '</span><span>' + (inRoom && f.on ? btn('onInvite', esc(f.login), L('Таклиф', 'Пригласить')) : '') + (!inRoom && f.on ? btn('onPlayWith', esc(f.login), '▶ ' + L('Ўйнаш', 'Играть')) : '') + (inRoom ? '' : ' ' + btn('onDel', esc(f.login), '✕')) + '</span></div>').join('') || '<div class="li"><span style="opacity:.7">' + L('Ҳали дўстлар йўқ', 'Пока нет друзей') + '</span></div>') +
     (inRoom ? '' : '<div style="display:flex;gap:8px;align-items:center"><input class="inp" id="oFriend" placeholder="@login" maxlength="17">' + btn('onAdd', '', '+') + '</div>');
   if (view === 'room') {
     const r = ON.room, host = r.host === ON.me;
@@ -1051,6 +1051,7 @@ const val = id => ($(id) ? $(id).value : '');
 Object.assign(ACT, {
   online() { ON.show = true; ON.view = ''; onlConnect(); onlView(); if (ON.ws && ON.ws.readyState === 1 && ON.me) onlSend({ t: 'rooms' }); },
   onLogin() { onlSend({ t: 'login', login: val('oLogin'), pass: val('oPass') }); },
+  onPlayWith(f) { ON.callee = f; ACT.onCreate(); },
   onGuest() { onlSend({ t: 'guest', name: val('oName') }); },
   onCode() { if (val('oCode').trim()) onlSend({ t: 'join', code: val('oCode') }); },
   onShare() {
@@ -1094,6 +1095,7 @@ const NET = {
     if (G && G.online) { G = null; $('oEnd').classList.remove('show'); $('game').style.display = 'none'; $('menu').style.display = 'flex'; home(); }
     $('inv').style.display = 'none';
     ON.show = true; ON.view = ''; onlView(); rtcSync();
+    if (ON.callee && m.host === ON.me) { ACT.onInvite(ON.callee); ON.callee = ''; }
   },
   state(v) {
     ON.you = v.you; ON.n = v.players.length; ON.peers = v.players.map(p => p.login);
@@ -1217,6 +1219,135 @@ ACT.install = () => {
     '<div class="li"><span><b>' + L('Компьютер', 'Компьютер') + ' (Chrome / Edge):</b> ' + L('манзил қаторидаги «Ўрнатиш» белгиси.', 'значок «Установить» в адресной строке.') + '</span></div>' +
     (location.protocol === 'https:' || location.hostname === 'localhost' ? '' : '<p style="font-size:13px;opacity:.8">' + L('Ўрнатиш фақат сайт манзили орқали очилганда ишлайди.', 'Установка работает только при открытии по адресу сайта.') + '</p>'));
 };
+</script>
+<style>
+  .flyc { position: fixed !important; z-index: 18; pointer-events: none; margin: 0 !important; animation: none !important; filter: none !important; transition: left .3s cubic-bezier(.3,.7,.3,1), top .3s cubic-bezier(.3,.7,.3,1), transform .3s; }
+  .react { position: fixed; z-index: 22; pointer-events: none; font-size: 58px; line-height: 1; transform: translate(-50%, -50%); animation: reactPop 2.3s ease-out forwards; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
+  @keyframes reactPop { 0% { transform: translate(-50%,-50%) scale(0); } 12% { transform: translate(-50%,-50%) scale(1.35) rotate(-8deg); } 22% { transform: translate(-50%,-50%) scale(1) rotate(6deg); } 40%, 60% { transform: translate(-50%,-58%) scale(1.08) rotate(-4deg); } 50%, 72% { transform: translate(-50%,-50%) scale(1) rotate(4deg); } 88% { opacity: 1; } 100% { transform: translate(-50%,-50%) scale(.6); opacity: 0; } }
+  #banner { position: fixed; left: 50%; top: 34%; z-index: 21; pointer-events: none; display: none; white-space: nowrap; font-size: clamp(34px, 11vw, 64px); font-weight: 900; letter-spacing: 1px; color: #ffd84a; -webkit-text-stroke: 2px #7a3a00; text-shadow: 0 4px 0 #7a3a00, 0 8px 18px rgba(0,0,0,.6); }
+  #banner.on { display: block; animation: bannerPop 1.25s ease-out forwards; }
+  @keyframes bannerPop { 0% { transform: translate(-50%,-50%) scale(.2) rotate(-10deg); opacity: 0; } 18% { transform: translate(-50%,-50%) scale(1.2) rotate(-4deg); opacity: 1; } 30%, 75% { transform: translate(-50%,-50%) scale(1) rotate(-3deg); opacity: 1; } 100% { transform: translate(-50%,-70%) scale(1.05) rotate(-3deg); opacity: 0; } }
+  #revenge { position: fixed; left: 50%; bottom: 150px; transform: translateX(-50%); z-index: 23; display: none; border: 0; border-radius: 999px; padding: 12px 22px; font-size: 18px; font-weight: 800; color: #fff; background: linear-gradient(#ff7a3d, #d9361a); box-shadow: 0 6px 16px rgba(0,0,0,.5), 0 0 0 3px #ffd84a; cursor: pointer; animation: revPulse .7s infinite alternate; }
+  @keyframes revPulse { to { transform: translateX(-50%) scale(1.08); } }
+  .tut #hand .card.ok::after { content: '✓'; position: absolute; top: -10px; right: -6px; width: 26px; height: 26px; border-radius: 50%; background: #22c55e; color: #fff; font: 800 18px/26px sans-serif; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,.5); }
+  .tut #hand .card { position: relative; }
+  #plus { animation: plusPop .5s ease-out; }
+  @keyframes plusPop { 0% { transform: scale(0); } 60% { transform: scale(1.35); } }
+  @media (prefers-reduced-motion: reduce) { .react, #banner.on, #revenge { animation-duration: .01s; } }
+</style>
+<div id="banner"></div><button id="revenge"></button>
+<script>
+/* ================= table life: flying cards, reactions, banners, revenge, tutor tips ================= */
+(function () {
+  const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rectOf = i => { const a = i ? document.querySelector('.opp[data-i="' + i + '"] .ava') : $('hand'); return a ? a.getBoundingClientRect() : null; };
+  const avaOf = i => { const a = i ? document.querySelector('.opp[data-i="' + i + '"] .ava') : $('meAva'); return a ? a.getBoundingClientRect() : null; };
+
+  /* ---------- big emoji over an avatar ---------- */
+  const EMO = /^(\p{Extended_Pictographic}|\p{Emoji_Presentation})(\uFE0F|\u200D|\p{Extended_Pictographic}|\p{Emoji_Modifier})*$/u;
+  function react(i, e) {
+    const r = avaOf(i); if (!r || !G) return;
+    const d = document.createElement('div');
+    d.className = 'react'; d.textContent = e;
+    d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top + r.height / 2) + 'px';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 2300);
+  }
+  window.react = react;
+  const say0 = say;
+  say = function (i, s) { if (typeof s === 'string' && s.length <= 12 && EMO.test(s)) return react(i, s); say0(i, s); };
+
+  /* ---------- centre banner ---------- */
+  function banner(s) {
+    const b = $('banner'); b.textContent = s; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
+    clearTimeout(banner.t); banner.t = setTimeout(() => b.classList.remove('on'), 1250);
+  }
+  window.banner = banner;
+
+  /* ---------- flying cards ---------- */
+  function flyCard(el, from, to, delay, done) {
+    const w = to.w || 60, h = w * 1.41;
+    el.classList.add('flyc'); el.style.setProperty('--w', w + 'px'); el.onclick = null;
+    el.style.left = (from.left + from.width / 2 - w / 2) + 'px'; el.style.top = (from.top + from.height / 2 - h / 2) + 'px';
+    setTimeout(() => {
+      document.body.appendChild(el); el.getBoundingClientRect();
+      el.style.left = (to.left + to.width / 2 - w / 2) + 'px'; el.style.top = (to.top + to.height / 2 - h / 2) + 'px';
+      if (to.spin) el.style.transform = 'rotate(' + to.spin + 'deg)';
+      setTimeout(() => { el.remove(); if (done) done(); }, 310);
+    }, delay || 0);
+  }
+  function dealTo(i, k, step) {
+    const dk = $('deck').querySelector('.card'), to = rectOf(i);
+    if (!dk || !to) return;
+    const from = dk.getBoundingClientRect();
+    for (let j = 0; j < Math.min(k, 5); j++) flyCard(dk.cloneNode(), from, { left: to.left, top: to.top, width: to.width, height: to.height, w: Math.min(from.width, 64) }, j * (step || 90));
+  }
+
+  let prev = null;
+  const render0 = render;
+  render = function () {
+    render0();
+    if (!G) { prev = null; return; }
+    document.body.classList.toggle('tut', !!G.tutor);
+    const top = G.pile[G.pile.length - 1];
+    const now = { key: G.online ? 'on' : G.players, round: G.round, n: G.players.map(p => p.hand.length), top: cardTxt(top), pl: G.pile.length };
+    const same = prev && prev.key === now.key && prev.round === now.round && prev.n.length === now.n.length;
+    if (!calm && !same) now.n.forEach((k, i) => { if (k) dealTo(i, 3, 110); });          // a new deal
+    else if (same) {
+      const gained = [];
+      now.n.forEach((k, i) => { if (k > prev.n[i]) { gained.push(i); if (!calm) dealTo(i, k - prev.n[i]); } });
+      const who = now.n.findIndex((k, i) => k === prev.n[i] - 1);
+      if (who >= 0 && (G.online || now.pl > prev.pl || now.top !== prev.top)) {
+        const pc = $('pile').firstChild, from = rectOf(who);
+        if (pc && from && !calm) {
+          const to = pc.getBoundingClientRect();
+          pc.style.visibility = 'hidden';
+          const show = () => { pc.style.visibility = ''; };
+          flyCard(pc.cloneNode(), from, { left: to.left, top: to.top, width: to.width, height: to.height, w: to.width, spin: who ? 360 : 0 }, 0, show);
+          setTimeout(show, 600);
+        }
+        if (top.r === 'K' && top.s === '♠') {
+          banner('+4!');
+          if (!G.online) gained.forEach(i => { if (i) setTimeout(() => react(i, '😡'), 500); else { const b = 1 + Math.floor(Math.random() * (G.players.length - 1)); setTimeout(() => react(b, '😂'), 500); } });
+        } else if (top.r === '7') banner('+' + G.pending + '!');
+        else if (top.r === '6') banner('+' + G.pending + '!');
+        else if (top.r === 'A') banner(L('Ўтказиб юборди!', 'Пропуск хода!'));
+        else if (top.r === 'Q' && !now.n[who]) banner(top.s === '♠' ? '−40!' : '−20!');
+      }
+    }
+    prev = now;
+    if (G.tutor && G.cur === 0 && !G.lock) {                                             // Ustoz explains the move
+      const c = G.players[0].hand.find(canPlay);
+      const tip = G.pending ? (c ? L('Жаримани худди шундай карта билан ёпинг — у кейинги ўйинчига ўтади.', 'Перебейте штраф такой же картой — он перейдёт дальше.') : L('Ёпадиган карта йўқ — жарима карталарини олинг.', 'Перебить нечем — берите штрафные карты.'))
+        : !c ? (G.hasDrawn && !G.mustCover ? L('Олган картангиз тўғри келмади — «Ўтказиш»ни босинг.', 'Взятая карта не подошла — нажмите «Пас».') : L('Юриш йўқ — колодадан карта олинг.', 'Хода нет — возьмите карту из колоды.'))
+        : c.r === 'Q' ? L('Дамани исталган картага қўйса бўлади — мастни ўзингиз танлайсиз.', 'Даму можно положить на любую карту — масть выберете сами.')
+        : c.s === G.suit ? L('Масти бир хил (' + G.suit + ') — ташласа бўлади.', 'Та же масть (' + G.suit + ') — можно ходить.')
+        : L('Қиймати бир хил (' + c.r + ') — ташласа бўлади.', 'То же достоинство (' + c.r + ') — можно ходить.');
+      $('msg').innerHTML = '🎓 ' + tip;
+    }
+  };
+
+  /* ---------- revenge: got a tomato? answer with a slipper ---------- */
+  function offerRevenge(from) {
+    const b = $('revenge');
+    b.textContent = '👟 ' + L('Қасос!', 'Месть!'); b.style.display = 'block';
+    b.onclick = e => { e.stopPropagation(); b.style.display = 'none'; if (G && G.players[from]) throwAt(from, 2); };
+    clearTimeout(offerRevenge.t); offerRevenge.t = setTimeout(() => b.style.display = 'none', 4500);
+  }
+  const throw0 = throwAt;
+  throwAt = function (i, k, from) {
+    throw0(i, k, from);
+    if (!G || G.online) return;
+    if (from && i === 0) setTimeout(() => { if (G) { react(from, '😂'); offerRevenge(from); } }, 650);
+    else if (!from && i) setTimeout(() => { if (G) react(i, '😡'); }, 700);
+  };
+  const fx0 = NET.fx;
+  NET.fx = function (m) { fx0(m); if (G && onlRel(m.to) === 0 && onlRel(m.from) !== 0) setTimeout(() => { if (G) offerRevenge(onlRel(m.from)); }, 650); };
+
+  /* ---------- 1 vs 1 duel, tutor practice ---------- */
+  ACT.duel = function () { const st = [5000, 1000, 500, 100].find(v => v * 2 <= P.coins) || (P.coins >= 100 ? 100 : 0); go(2, st, 'f', 36); if (G) banner('1 VS 1'); };
+  const practice0 = ACT.practice;
+  ACT.practice = function () { practice0(); if (G) { G.tutor = true; render(); } };
+})();
 </script>
 </body>
 </html>
