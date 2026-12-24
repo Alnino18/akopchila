@@ -88,6 +88,7 @@
   @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(245,197,66,.7); } }
   #pile .card { animation: drop .3s ease-out; }
   @keyframes drop { from { transform: translateY(-40px) scale(1.15) rotate(-8deg); opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) { #pile .card:last-child { animation: none !important; } }
 
   #me { padding: 6px 8px 12px; }
   #meBar { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 6px; font-size: 14px; }
@@ -405,7 +406,10 @@
   #pot small { margin-top: 3px; opacity: .7; }
   #suitBox { width: 48px; height: 48px; font-size: 30px; box-shadow: 0 0 0 3px rgba(245,197,66,.75), 0 4px 12px rgba(0,0,0,.4); }
   #plus { box-shadow: 0 2px 8px rgba(0,0,0,.5), 0 0 0 3px rgba(255,255,255,.3); }
-  #pile .card { box-shadow: 0 8px 20px rgba(0,0,0,.45); }
+  #pile { display: grid; }
+  #piles { gap: 34px; }
+  #pile .card { grid-area: 1 / 1; animation: none; box-shadow: 0 3px 8px rgba(0,0,0,.4); }
+  #pile .card:last-child { animation: drop .3s ease-out; box-shadow: 0 8px 20px rgba(0,0,0,.45); }
 
   #hand .card { filter: brightness(.7); }
   #hand .card.ok { filter: none; box-shadow: 0 0 0 3px var(--gold), 0 8px 16px rgba(0,0,0,.5); }
@@ -873,7 +877,18 @@ function render() {
   $('plus').style.display = G.pending ? '' : 'none'; $('plus').textContent = '+' + G.pending;
 
   const pile = $('pile'), top = G.pile[G.pile.length - 1];
-  if (pile.dataset.k !== cardTxt(top) + G.pile.length) { pile.innerHTML = ''; pile.appendChild(cardEl(top)); pile.dataset.k = cardTxt(top) + G.pile.length; }
+  const pn = G.pileN || G.pile.length, shown = G.pile.slice(-6), pk = shown.map(cardTxt).join('') + pn;
+  if (pile.dataset.k !== pk) {
+    pile.innerHTML = '';
+    shown.forEach((c, j) => {
+      const el = cardEl(c), i = pn - shown.length + j;   // i = the card's place in the whole pile, so its tilt never changes
+      const ang = (i * 29) % 45 - 22;
+      el.style.transform = 'translate(' + ((i * 37) % 25 - 12) + 'px,' + ((i * 23) % 17 - 8) + 'px) rotate(' + ang + 'deg)';
+      el.dataset.a = ang;
+      pile.appendChild(el);
+    });
+    pile.dataset.k = pk;
+  }
   $('suitBox').textContent = G.suit; $('suitBox').style.color = COL[G.suit];
   $('deck').querySelector('.cnt').textContent = G.deck.length;
   $('msg').innerHTML = (G.msg || '&nbsp;') + (G.pending ? ' <span id="pend">+' + G.pending + '</span>' : '');
@@ -1462,7 +1477,7 @@ const NET = {
   state(v) {
     ON.you = v.you; ON.n = v.players.length; ON.peers = v.players.map(p => p.login);
     const mine = v.cur === 0 && !v.busy;
-    G = { online: true, secs: v.secs, round: v.round, stake: 0, cur: v.cur, lock: !mine, suit: v.suit, pile: [v.top], deck: new Array(v.deckN), pending: v.pending, pendRank: v.pendRank,
+    G = { online: true, secs: v.secs, round: v.round, stake: 0, cur: v.cur, lock: !mine, suit: v.suit, pile: v.pile && v.pile.length ? v.pile : [v.top], pileN: v.pileN || 1, deck: new Array(v.deckN), pending: v.pending, pendRank: v.pendRank,
       mustCover: v.mustCover, hasDrawn: v.hasDrawn, msg: v.msg.map(x => t(x[0], x[1])).join(' · '),
       players: v.players.map((p, i) => ({ bot: i > 0, out: p.out, name: p.name, ava: p.ava, score: p.score, gift: p.gift, hand: i ? new Array(p.n).fill(0) : v.hand })) };
     if (mine) {
@@ -1689,7 +1704,7 @@ ACT.install = () => {
     if (G.online && ON.live) G.players.forEach((p, i) => { if (i && ON.live[ON.peers[onlAbs(i)]]) { const a = document.querySelector('.opp[data-i="' + i + '"] .ava'); if (a) a.classList.add('talk'); } });
     if (typeof micUi === 'function') micUi();
     const top = G.pile[G.pile.length - 1];
-    const now = { key: G.online ? 'on' : G.players, round: G.round, n: G.players.map(p => p.hand.length), top: cardTxt(top), pl: G.pile.length };
+    const now = { key: G.online ? 'on' : G.players, round: G.round, n: G.players.map(p => p.hand.length), top: cardTxt(top), pl: G.pileN || G.pile.length };
     const same = prev && prev.key === now.key && prev.round === now.round && prev.n.length === now.n.length;
     if (!same && G.round === 1) {   // the first three games remind how to throw a tomato
       let n = 0; try { n = +localStorage.getItem('akopHint') || 0; if (n < 3) localStorage.setItem('akopHint', n + 1); } catch (e) {}
@@ -1701,12 +1716,12 @@ ACT.install = () => {
       now.n.forEach((k, i) => { if (k > prev.n[i]) { gained.push(i); if (!calm) dealTo(i, k - prev.n[i]); } });
       const who = now.n.findIndex((k, i) => k === prev.n[i] - 1);
       if (who >= 0 && (G.online || now.pl > prev.pl || now.top !== prev.top)) {
-        const pc = $('pile').firstChild, from = rectOf(who);
+        const pc = $('pile').lastChild, from = rectOf(who);
         if (pc && from && !calm) {
           const to = pc.getBoundingClientRect();
           pc.style.visibility = 'hidden';
           const show = () => { pc.style.visibility = ''; };
-          flyCard(pc.cloneNode(true), from, { left: to.left, top: to.top, width: to.width, height: to.height, w: to.width, spin: who ? 360 : 0 }, 0, show);
+          { const fl = pc.cloneNode(true); fl.style.transform = ''; flyCard(fl, from, { left: to.left, top: to.top, width: to.width, height: to.height, w: pc.offsetWidth, spin: (who ? 360 : 0) + (+pc.dataset.a || 0) }, 0, show); }
           setTimeout(show, 900);
         }
         if (top.r === 'K' && top.s === '♠') {

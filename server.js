@@ -129,7 +129,7 @@ function pushState(r) {
     if (s.bot || !online.has(s.login)) return;
     const order = r.seats.map((_, k) => r.seats[(i + k) % N]);
     send(online.get(s.login), {
-      t: 'state', round: g.round, you: i, cur: (g.cur - i + N) % N, busy: g.busy, top: g.pile[g.pile.length - 1], suit: g.suit, deckN: g.deck.length,
+      t: 'state', round: g.round, you: i, cur: (g.cur - i + N) % N, busy: g.busy, top: g.pile[g.pile.length - 1], pile: g.pile.slice(-6), pileN: g.pile.length, suit: g.suit, deckN: g.deck.length,
       pending: g.pending, pendRank: g.pendRank, mustCover: g.mustCover, hasDrawn: g.hasDrawn, msg: g.msg, hand: s.hand, secs: r.opts.speed === 'f' ? 12 : 30,
       players: order.map(x => ({ name: x.name, ava: x.ava, score: x.score, n: x.hand.length, gift: x.gift || '', out: !!x.out, login: x.bot ? null : x.login }))
     });
