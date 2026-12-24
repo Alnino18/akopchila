@@ -80,7 +80,7 @@ const server = http.createServer((req, res) => {
 /* ---------- helpers ---------- */
 const send = (ws, o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
 const err = (ws, m) => send(ws, { t: 'err', m });
-const pts = c => POINTS[c.r] || +c.r;
+const pts = c => c.r === '9' ? 0 : POINTS[c.r] || +c.r;   // a nine left in hand costs nothing
 const txt = c => c.r + c.s;
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const avaOf = login => [...login].reduce((s, ch) => s + ch.charCodeAt(0), 0) % 6;

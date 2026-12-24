@@ -323,7 +323,7 @@ const T = {
       '6 ва 7 — кейинги ўйинчи 1 ёки 2 та олади, агар шундай карта билан ёпмаса.',
       'Дамани (Q) исталган картага қўйиш мумкин — мастни ўзингиз танлайсиз.',
       'Туз (A) — кейинги ўйинчи юришни ўтказади. 8 ни ўзингиз ёпишингиз шарт.',
-      'Очколар: A — 11, Q — 20, K — 4, J — 2, қолганлари — ўз қиймати.',
+      'Очколар: A — 11, Q — 20, K — 4, J — 2, 9 — 0, қолганлари — ўз қиймати.',
       'Охирги картангиз 8 бўлса ҳам уни ёпиш шарт: шу маст, яна 8 ёки дама чиққунча колодадан оласиз.',
       'Дама билан тугатсангиз −20, пика дамаси билан −40 (ҳисоб минусга ҳам тушади). Роппа-роса 107 йиғилса — ҳисоб 0 га тушади. 108 ва ундан кўп йиққан ўйиндан чиқади, охирида қолган ғолиб.'
     ]
@@ -343,7 +343,7 @@ const T = {
       '6 и 7 — следующий берёт 1 или 2 карты, если не покроет такой же.',
       'Даму (Q) можно положить на любую карту — масть выбираете вы.',
       'Туз (A) — следующий пропускает ход. Восьмёрку нужно покрыть самому.',
-      'Очки: A — 11, Q — 20, K — 4, J — 2, остальные — по номиналу.',
+      'Очки: A — 11, Q — 20, K — 4, J — 2, 9 — 0, остальные — по номиналу.',
       'Даже последнюю восьмёрку нужно покрыть: берите из колоды, пока не выпадет та же масть, ещё одна 8 или дама.',
       'Закончили дамой: −20, дамой пик: −40 (счёт может уйти в минус). Ровно 107 — счёт обнуляется. Кто набрал 108 и больше — выбывает, побеждает последний оставшийся.'
     ]
@@ -363,7 +363,7 @@ function beep(f, d) {
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     const o = actx.createOscillator(), g = actx.createGain();
-    o.frequency.value = f; o.type = 'triangle'; g.gain.value = .08;
+    o.frequency.value = f; o.type = 'triangle'; g.gain.value = window.talking && talking() ? .012 : .08;   // game sounds step back while someone is speaking
     g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + (d || .12));
     o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + (d || .12));
   } catch (e) {}
@@ -401,7 +401,7 @@ $('bMenu').onclick = () => { clearTimeout(timer); G = null; $('game').style.disp
 /* ---------- engine ---------- */
 let timer = 0;
 const later = (f, ms) => { clearTimeout(timer); timer = setTimeout(f, (ms || 900) * (cfg.speed === 'f' ? .55 : 1)); };
-const pts = c => POINTS[c.r] || +c.r;
+const pts = c => c.r === '9' ? 0 : POINTS[c.r] || +c.r;   // a nine left in hand costs nothing
 const name = p => p.bot ? p.name : t('you');
 const cardTxt = c => c.r + c.s;
 
@@ -892,7 +892,7 @@ const TUT = [
   [['6♦', '7♣'], '6 — кейинги ўйинчи 1 та, 7 — 2 та карта олади. Худди шундай карта билан ёпса, жарима кейингисига ўтади.', '6 — следующий берёт 1 карту, 7 — 2 карты. Если покрыть такой же, штраф переходит дальше.'],
   [['Q♥'], 'Дамани исталган картага қўйиш мумкин — мастни ўзингиз танлайсиз.', 'Даму можно положить на любую карту — масть выбираете вы.'],
   [['A♣', '8♠'], 'Туз — кейинги ўйинчи юришни ўтказади. 8 ни ўзингиз ёпишингиз шарт: карта топилгунча колодадан оласиз.', 'Туз — следующий пропускает ход. Восьмёрку нужно покрыть самому: берите из колоды, пока не найдёте карту.'],
-  [['A♥', 'Q♠', 'K♦', 'J♣'], 'Очколар: A — 11, Q — 20, K — 4, J — 2, қолганлари ўз қиймати. Дама билан тугатиш −20, пика дамаси −40. 107 — ҳисоб 0 бўлади, 108 ва ундан кўп — ўйиндан чиқасиз.', 'Очки: A — 11, Q — 20, K — 4, J — 2, остальные по номиналу. Закончить дамой: −20, дамой пик: −40. 107 — счёт обнуляется, 108 и больше — вы выбываете.']
+  [['A♥', 'Q♠', 'K♦', 'J♣'], 'Очколар: A — 11, Q — 20, K — 4, J — 2, 9 — 0, қолганлари ўз қиймати. Дама билан тугатиш −20, пика дамаси −40. 107 — ҳисоб 0 бўлади, 108 ва ундан кўп — ўйиндан чиқасиз.', 'Очки: A — 11, Q — 20, K — 4, J — 2, 9 — 0, остальные по номиналу. Закончить дамой: −20, дамой пик: −40. 107 — счёт обнуляется, 108 и больше — вы выбываете.']
 ];
 let tf = 0;
 function go(n, stake, speed, deck) { cfg.n = n; cfg.stake = stake; cfg.speed = speed; cfg.deck = deck; TOUR = null; newGame(); }
@@ -1187,7 +1187,7 @@ function rtcPeer(login, init) {
   if (pc || !window.RTCPeerConnection) return pc;
   pc = ON.rtc[login] = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
   pc.onicecandidate = e => { if (e.candidate) onlSend({ t: 'rtc', to: login, data: { ice: e.candidate } }); };
-  pc.ontrack = e => { const a = pc.audio = new Audio(); a.srcObject = e.streams[0] || new MediaStream([e.track]); a.play().catch(() => {}); };
+  pc.ontrack = e => { const a = pc.audio = new Audio(); a.srcObject = e.streams[0] || new MediaStream([e.track]); a.play().catch(() => {}); voxWatch(a.srcObject); };
   if (init) {
     pc.tx = pc.addTransceiver('audio', { direction: 'sendrecv' });
     if (ON.mic) pc.tx.sender.replaceTrack(ON.mic);
@@ -1219,6 +1219,25 @@ function rtcSync() {
   micUi();
 }
 function rtcClose() { Object.keys(ON.rtc).forEach(l => { ON.rtc[l].close(); delete ON.rtc[l]; }); ON.peers = []; micStop(); }
+// voice activity: listen to every voice stream so game sounds can be turned down while someone speaks
+const VOX = { last: 0, an: [] };
+function voxWatch(stream) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const a = actx.createAnalyser(); a.fftSize = 512;
+    actx.createMediaStreamSource(stream).connect(a);
+    VOX.an.push({ a, buf: new Uint8Array(a.fftSize), stream });
+  } catch (e) {}
+}
+setInterval(() => {
+  VOX.an = VOX.an.filter(x => x.stream.active);
+  for (const x of VOX.an) {
+    x.a.getByteTimeDomainData(x.buf);
+    let s = 0; for (const v of x.buf) s += (v - 128) * (v - 128);
+    if (Math.sqrt(s / x.buf.length) > 5) VOX.last = Date.now();
+  }
+}, 200);
+window.talking = () => !!ON.room && (VOX.an.length ? Date.now() - VOX.last < 1500 : (micOn() || Object.values(ON.live || {}).some(Boolean)));
 // open microphone: one tap turns it on and it stays on, like sitting at the same table
 async function micSet(on) {
   if (!ON.room) return;
@@ -1226,7 +1245,7 @@ async function micSet(on) {
     if (!navigator.mediaDevices) return toast(L('Овозли чат учун HTTPS ёки localhost керак', 'Для голосового чата нужен HTTPS или localhost'));
     try {
       const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-      ON.mic = st.getAudioTracks()[0];
+      ON.mic = st.getAudioTracks()[0]; voxWatch(st);
       Object.values(ON.rtc).forEach(pc => { if (pc.tx) pc.tx.sender.replaceTrack(ON.mic); });
     } catch (e) { return toast(L('Микрофонга рухсат берилмади — браузер созламаларидан рухсат беринг', 'Нет доступа к микрофону — разрешите его в настройках браузера')); }
   }
