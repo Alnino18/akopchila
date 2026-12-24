@@ -1,0 +1,401 @@
+// Akopchila online server: accounts, friends, rooms, authoritative game, chat and WebRTC signalling.
+// Run:  node server.js   then open http://localhost:3000
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { WebSocketServer } = require('ws');
+
+const PORT = process.env.PORT || 3000;
+const ROOT = __dirname;
+const DATA = path.join(ROOT, 'data');
+const USERS_FILE = path.join(DATA, 'users.json');
+const LIMIT = 108;
+const SUITS = ['♠', '♥', '♣', '♦'];
+const R36 = ['6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+const R52 = ['2', '3', '4', '5'].concat(R36);
+const POINTS = { J: 2, Q: 20, K: 4, A: 11 };
+const BOTS = ['Anvar', 'Dilnoza', 'Sardor', 'Malika', 'Jasur'];
+const MIME = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.js': 'text/javascript', '.css': 'text/css' };
+
+/* ---------- storage ---------- */
+let users = {};
+try { users = JSON.parse(fs.readFileSync(USERS_FILE, 'utf8')); } catch (e) {}
+let saveT = null;
+function saveUsers() {
+  clearTimeout(saveT);
+  saveT = setTimeout(() => { fs.mkdirSync(DATA, { recursive: true }); fs.writeFileSync(USERS_FILE, JSON.stringify(users)); }, 200);
+}
+const hashPw = (pw, salt) => crypto.scryptSync(pw, salt, 32).toString('hex');
+const tokens = new Map();   // token -> login
+const online = new Map();   // login -> ws
+const rooms = new Map();    // id -> room
+let roomSeq = 1;
+
+/* ---------- static files ---------- */
+const server = http.createServer((req, res) => {
+  let p = decodeURIComponent(req.url.split('?')[0]);
+  if (p === '/healthz') { res.writeHead(200); return res.end('ok'); }
+  if (p === '/') p = '/index.html';
+  const file = path.normalize(path.join(ROOT, p));
+  const ok = file === path.join(ROOT, 'index.html') || file.startsWith(path.join(ROOT, 'assets') + path.sep);
+  if (!ok || !fs.existsSync(file)) { res.writeHead(404); return res.end('Not found'); }
+  res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+  fs.createReadStream(file).pipe(res);
+});
+
+/* ---------- helpers ---------- */
+const send = (ws, o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
+const err = (ws, m) => send(ws, { t: 'err', m });
+const pts = c => POINTS[c.r] || +c.r;
+const txt = c => c.r + c.s;
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const avaOf = login => [...login].reduce((s, ch) => s + ch.charCodeAt(0), 0) % 6;
+
+function meInfo(login) {
+  const u = users[login];
+  return { t: 'me', login, friends: u.friends.map(f => ({ login: f, on: online.has(f) })), req: u.req };
+}
+function pushMe(login) { if (online.has(login)) send(online.get(login), meInfo(login)); }
+function notifyFriends(login) { (users[login] ? users[login].friends : []).forEach(pushMe); }
+
+function roomList() {
+  return [...rooms.values()].filter(r => r.state === 'wait').map(r => ({
+    id: r.id, host: r.host, n: r.opts.n, have: r.seats.length, deck: r.opts.deck, hand: r.opts.hand, speed: r.opts.speed, lock: !!r.pass
+  }));
+}
+function pushRooms() { const m = { t: 'rooms', list: roomList() }; online.forEach(ws => { if (!ws.room) send(ws, m); }); }
+function humans(r) { return r.seats.filter(s => !s.bot && online.has(s.login)); }
+function toRoom(r, o) { humans(r).forEach(s => send(online.get(s.login), o)); }
+function pushRoom(r) {
+  r.seats.forEach((s, i) => {
+    if (s.bot || !online.has(s.login)) return;
+    send(online.get(s.login), { t: 'room', id: r.id, host: r.host, opts: r.opts, lock: !!r.pass, state: r.state, you: i,
+      seats: r.seats.map(x => ({ name: x.name, bot: x.bot, ava: x.ava, login: x.bot ? null : x.login })) });
+  });
+}
+
+/* ---------- game engine (authoritative) ---------- */
+function canPlay(g, c) {
+  if (g.pending) return c.r === g.pendRank;
+  const top = g.pile[g.pile.length - 1];
+  return c.r === 'Q' || c.s === g.suit || c.r === top.r;
+}
+function draw(g, p, n) {
+  let k = 0;
+  for (; k < n; k++) {
+    if (!g.deck.length) { const top = g.pile.pop(); g.deck = shuffle(g.pile); g.pile = [top]; }
+    if (!g.deck.length) break;
+    p.hand.push(g.deck.pop());
+  }
+  return k;
+}
+function pushState(r) {
+  const g = r.game, N = r.seats.length;
+  r.seats.forEach((s, i) => {
+    if (s.bot || !online.has(s.login)) return;
+    const order = r.seats.map((_, k) => r.seats[(i + k) % N]);
+    send(online.get(s.login), {
+      t: 'state', round: g.round, you: i, cur: (g.cur - i + N) % N, busy: g.busy, top: g.pile[g.pile.length - 1], suit: g.suit, deckN: g.deck.length,
+      pending: g.pending, pendRank: g.pendRank, mustCover: g.mustCover, hasDrawn: g.hasDrawn, msg: g.msg, hand: s.hand, secs: r.opts.speed === 'f' ? 12 : 30,
+      players: order.map(x => ({ name: x.name, ava: x.ava, score: x.score, n: x.hand.length, gift: x.gift || '', login: x.bot ? null : x.login }))
+    });
+  });
+}
+function newRound(r) {
+  if (!rooms.has(r.id)) return;
+  const g = r.game;
+  g.round++;
+  g.dealer = (g.dealer + 1) % r.seats.length;
+  const deck = [];
+  for (const s of SUITS) for (const rk of (r.opts.deck === 36 ? R36 : R52)) deck.push({ r: rk, s });
+  g.deck = shuffle(deck);
+  r.seats.forEach(p => p.hand = g.deck.splice(0, r.opts.hand));
+  g.pile = [g.deck.pop()];
+  g.suit = g.pile[0].s;
+  g.pending = 0; g.pendRank = ''; g.mustCover = false; g.hasDrawn = false; g.msg = [];
+  g.cur = (g.dealer + 1) % r.seats.length;
+  startTurn(r);
+}
+function later(r, f, ms) { clearTimeout(r.game.timer); r.game.timer = setTimeout(() => { if (rooms.has(r.id) && r.state === 'play') f(r); }, ms); }
+function endTurn(r, n) {
+  const g = r.game;
+  g.mustCover = false; g.busy = true;
+  g.cur = (g.cur + n) % r.seats.length;
+  later(r, startTurn, 700);
+}
+function startTurn(r) {
+  const g = r.game, p = r.seats[g.cur];
+  g.hasDrawn = false; g.busy = false;
+  if (g.pending && !p.hand.some(c => canPlay(g, c))) {
+    const k = draw(g, p, g.pending);
+    g.msg = [['drew', { n: p.name, k }]]; g.pending = 0; g.busy = true;
+    pushState(r); return endTurn(r, 1);
+  }
+  pushState(r);
+  const absent = p.bot || !online.has(p.login);
+  later(r, botMove, absent ? 1000 : (r.opts.speed === 'f' ? 12 : 30) * 1000 + 2500);
+}
+function play(r, p, c, suit) {
+  const g = r.game;
+  p.hand.splice(p.hand.indexOf(c), 1);
+  g.pile.push(c); g.suit = c.s; g.mustCover = false; g.hasDrawn = false; g.busy = true;
+  g.msg = [['played', { n: p.name, c: txt(c) }]];
+  if (!p.hand.length) { pushState(r); return later(r, () => endRound(r, p, c), 900); }
+  const nx = r.seats[(g.cur + 1) % r.seats.length];
+  switch (c.r) {
+    case 'Q': g.suit = SUITS.includes(suit) ? suit : c.s; g.msg.push(['chose', { n: p.name, s: g.suit }]); break;
+    case 'A': g.msg.push(['skip', { n: nx.name }]); pushState(r); return endTurn(r, 2);
+    case '8': g.mustCover = true; pushState(r); return later(r, startTurn, 700);
+    case '6': g.pending += 1; g.pendRank = '6'; break;
+    case '7': g.pending += 2; g.pendRank = '7'; break;
+    case 'K':
+      if (c.s === '♠') { const k = draw(g, nx, 4); g.msg.push(['drew', { n: nx.name, k }]); pushState(r); return endTurn(r, 2); }
+  }
+  pushState(r); endTurn(r, 1);
+}
+function passTurn(r, p) {
+  const g = r.game;
+  g.msg = [['passed', { n: p.name }]]; g.busy = true;
+  pushState(r); endTurn(r, 1);
+}
+function botMove(r) {   // also used when a human runs out of time or is disconnected
+  const g = r.game, p = r.seats[g.cur];
+  let ok = p.hand.filter(c => canPlay(g, c));
+  if (!ok.length && !g.pending) {
+    do { if (!draw(g, p, 1)) break; ok = p.hand.filter(c => canPlay(g, c)); } while (!ok.length && g.mustCover);
+    if (!ok.length) return passTurn(r, p);
+  }
+  if (!ok.length) return passTurn(r, p);
+  ok.sort((a, b) => (a.r === 'Q') - (b.r === 'Q') || pts(b) - pts(a));
+  const c = ok[0];
+  let best = c.s;
+  if (c.r === 'Q') {
+    const cnt = {};
+    p.hand.forEach(x => { if (x !== c) cnt[x.s] = (cnt[x.s] || 0) + 1; });
+    best = SUITS.reduce((a, s) => (cnt[s] || 0) > (cnt[a] || 0) ? s : a, c.s);
+  }
+  play(r, p, c, best);
+}
+function humanDraw(r, p) {
+  const g = r.game;
+  if (g.pending) {
+    const k = draw(g, p, g.pending);
+    g.msg = [['drew', { n: p.name, k }]]; g.pending = 0; g.busy = true;
+    pushState(r); return endTurn(r, 1);
+  }
+  if (g.hasDrawn && !g.mustCover) return;
+  const k = draw(g, p, 1);
+  g.hasDrawn = true;
+  const ok = p.hand.some(c => canPlay(g, c));
+  if (!k || (!ok && !g.mustCover)) return passTurn(r, p);
+  g.msg = [];
+  pushState(r);
+}
+function endRound(r, winner, last) {
+  const g = r.game;
+  const rows = r.seats.map(p => {
+    let add = p.hand.reduce((s, c) => s + pts(c), 0);
+    if (p === winner && last.r === 'Q') add = -20;
+    p.score = Math.max(0, p.score + add);
+    let reset = false;
+    if (p.score === LIMIT) { p.score = 0; reset = true; }
+    return { name: p.name, add, score: p.score, reset };
+  });
+  const over = r.seats.some(p => p.score > LIMIT);
+  const min = Math.min(...r.seats.map(p => p.score));
+  const champ = r.seats.findIndex(p => p.score === min);
+  r.seats.forEach((s, i) => {
+    if (s.bot || !online.has(s.login)) return;
+    send(online.get(s.login), { t: 'end', rows, over, winner: r.seats.indexOf(winner), champ, you: i, lastR: last.r });
+  });
+  if (!over) return later(r, newRound, 7000);
+  clearTimeout(g.timer);
+  r.state = 'wait'; r.game = null;
+  r.seats = r.seats.filter(s => !s.left && (s.bot || online.has(s.login)));
+  r.seats.forEach(s => { s.score = 0; s.hand = []; s.gift = ''; });
+  if (!humans(r).length) rooms.delete(r.id);
+  else { if (!humans(r).some(s => s.login === r.host)) r.host = humans(r)[0].login; setTimeout(() => { if (rooms.has(r.id)) pushRoom(r); pushRooms(); }, 6000); }
+}
+
+/* ---------- rooms ---------- */
+function leaveRoom(ws) {
+  const r = ws.room; if (!r) return;
+  ws.room = null;
+  const seat = r.seats.find(s => !s.bot && s.login === ws.login);
+  if (seat) {
+    if (r.state === 'play') { seat.bot = true; seat.left = true; }       // a bot finishes the game for them
+    else r.seats.splice(r.seats.indexOf(seat), 1);
+  }
+  const left = r.seats.filter(s => !s.bot);
+  if (!left.length) { if (r.game) clearTimeout(r.game.timer); rooms.delete(r.id); }
+  else {
+    if (r.host === ws.login) r.host = left[0].login;
+    if (r.state === 'wait') pushRoom(r);
+    else { toRoom(r, { t: 'gone', login: ws.login }); const g = r.game; if (g && !g.busy && r.seats[g.cur] === seat) later(r, botMove, 800); }
+  }
+  pushRooms();
+}
+function seatOf(ws) { const r = ws.room; return r ? r.seats.findIndex(s => !s.bot && s.login === ws.login) : -1; }
+
+/* ---------- message handlers ---------- */
+const LOGIN_RE = /^[a-z0-9_]{3,16}$/;
+function enter(ws, login) {
+  const old = online.get(login);
+  if (old && old !== ws) { send(old, { t: 'kick' }); leaveRoom(old); old.login = null; old.close(); }
+  ws.login = login; online.set(login, ws);
+  const token = crypto.randomBytes(24).toString('hex');
+  tokens.set(token, login);
+  send(ws, Object.assign(meInfo(login), { token }));
+  send(ws, { t: 'rooms', list: roomList() });
+  notifyFriends(login);
+}
+const H = {
+  reg(ws, m) {
+    const login = String(m.login || '').toLowerCase().replace(/^@/, ''), pw = String(m.pass || '');
+    if (!LOGIN_RE.test(login)) return err(ws, 'badLogin');
+    if (pw.length < 4 || pw.length > 64) return err(ws, 'badPass');
+    if (users[login]) return err(ws, 'taken');
+    const salt = crypto.randomBytes(12).toString('hex');
+    users[login] = { salt, hash: hashPw(pw, salt), friends: [], req: [] };
+    saveUsers(); enter(ws, login);
+  },
+  login(ws, m) {
+    const login = String(m.login || '').toLowerCase().replace(/^@/, ''), u = users[login];
+    if (!u || !crypto.timingSafeEqual(Buffer.from(u.hash, 'hex'), Buffer.from(hashPw(String(m.pass || ''), u.salt), 'hex'))) return err(ws, 'badAuth');
+    enter(ws, login);
+  },
+  auth(ws, m) {
+    const login = tokens.get(String(m.token));
+    if (!login || !users[login]) return send(ws, { t: 'noauth' });
+    tokens.delete(String(m.token)); enter(ws, login);
+  }
+};
+const A = {   // handlers that need a logged-in user
+  rooms(ws) { send(ws, { t: 'rooms', list: roomList() }); },
+  create(ws, m) {
+    if (ws.room) return;
+    const o = m.opts || {};
+    const opts = { n: Math.min(6, Math.max(2, o.n | 0)), deck: o.deck === 52 ? 52 : 36, hand: Math.min(6, Math.max(4, o.hand | 0)), speed: o.speed === 'f' ? 'f' : 'n' };
+    const r = { id: roomSeq++, host: ws.login, opts, pass: String(m.pass || '').slice(0, 32), state: 'wait', game: null,
+      seats: [{ login: ws.login, name: ws.login, bot: false, ava: avaOf(ws.login), score: 0, hand: [] }] };
+    rooms.set(r.id, r); ws.room = r;
+    pushRoom(r); pushRooms();
+  },
+  join(ws, m) {
+    if (ws.room) return;
+    const r = rooms.get(m.id | 0);
+    if (!r || r.state !== 'wait') return err(ws, 'noRoom');
+    if (r.seats.length >= r.opts.n) return err(ws, 'full');
+    if (r.pass && r.pass !== String(m.pass || '') && !(r.invited && r.invited.has(ws.login))) return err(ws, 'badRoomPass');
+    r.seats.push({ login: ws.login, name: ws.login, bot: false, ava: avaOf(ws.login), score: 0, hand: [] });
+    ws.room = r;
+    pushRoom(r); pushRooms();
+  },
+  leave(ws) { leaveRoom(ws); send(ws, { t: 'rooms', list: roomList() }); },
+  addbot(ws) {
+    const r = ws.room;
+    if (!r || r.host !== ws.login || r.state !== 'wait' || r.seats.length >= r.opts.n) return;
+    const used = r.seats.map(s => s.name), name = BOTS.find(b => !used.includes(b));
+    r.seats.push({ login: null, name, bot: true, ava: BOTS.indexOf(name), score: 0, hand: [] });
+    pushRoom(r); pushRooms();
+  },
+  start(ws) {
+    const r = ws.room;
+    if (!r || r.host !== ws.login || r.state !== 'wait' || r.seats.length < 2) return;
+    r.state = 'play'; r.game = { round: 0, dealer: -1, timer: null };
+    r.seats.forEach(s => { s.score = 0; s.gift = ''; });
+    pushRoom(r); pushRooms(); newRound(r);
+  },
+  play(ws, m) {
+    const r = ws.room, i = seatOf(ws); if (!r || r.state !== 'play') return;
+    const g = r.game, p = r.seats[i];
+    if (g.busy || g.cur !== i) return;
+    const c = p.hand.find(x => x.r === m.r && x.s === m.s);
+    if (!c || !canPlay(g, c)) return;
+    play(r, p, c, m.suit);
+  },
+  draw(ws) {
+    const r = ws.room, i = seatOf(ws); if (!r || r.state !== 'play') return;
+    if (r.game.busy || r.game.cur !== i) return;
+    humanDraw(r, r.seats[i]);
+  },
+  pass(ws) {
+    const r = ws.room, i = seatOf(ws); if (!r || r.state !== 'play') return;
+    const g = r.game;
+    if (g.busy || g.cur !== i || g.pending || g.mustCover || !g.hasDrawn) return;
+    passTurn(r, r.seats[i]);
+  },
+  chat(ws, m) { const r = ws.room, s = String(m.s || '').trim().slice(0, 60); if (r && s) toRoom(r, { t: 'chat', from: seatOf(ws), s }); },
+  fx(ws, m) { const r = ws.room; if (r && r.seats[m.to | 0]) toRoom(r, { t: 'fx', from: seatOf(ws), to: m.to | 0, k: m.k ? 2 : 0 }); },
+  gift(ws, m) {
+    const r = ws.room, g = ['🌹', '🎂', '🎆', '💍'][m.g | 0];
+    if (!r || !g || !r.seats[m.to | 0]) return;
+    r.seats[m.to | 0].gift = ' ' + g;
+    toRoom(r, { t: 'gift', from: seatOf(ws), to: m.to | 0, g });
+  },
+  talk(ws, m) { const r = ws.room; if (r) toRoom(r, { t: 'talk', from: seatOf(ws), on: !!m.on }); },
+  rtc(ws, m) {   // WebRTC signalling relay, only between players of the same room
+    const r = ws.room, to = online.get(String(m.to));
+    if (r && to && to.room === r) send(to, { t: 'rtc', from: ws.login, data: m.data });
+  },
+  friendAdd(ws, m) {
+    const f = String(m.login || '').toLowerCase().replace(/^@/, ''), me = users[ws.login];
+    if (!users[f] || f === ws.login) return err(ws, 'noUser');
+    if (me.friends.includes(f)) return;
+    if (me.req.includes(f)) return A.friendOk(ws, { login: f });
+    if (!users[f].req.includes(ws.login)) users[f].req.push(ws.login);
+    saveUsers(); pushMe(f); send(ws, { t: 'info', m: 'reqSent' });
+  },
+  friendOk(ws, m) {
+    const f = String(m.login || ''), me = users[ws.login];
+    if (!me.req.includes(f) || !users[f]) return;
+    me.req = me.req.filter(x => x !== f);
+    if (!me.friends.includes(f)) me.friends.push(f);
+    if (!users[f].friends.includes(ws.login)) users[f].friends.push(ws.login);
+    saveUsers(); pushMe(ws.login); pushMe(f);
+  },
+  friendDel(ws, m) {
+    const f = String(m.login || ''), me = users[ws.login];
+    me.friends = me.friends.filter(x => x !== f); me.req = me.req.filter(x => x !== f);
+    if (users[f]) users[f].friends = users[f].friends.filter(x => x !== ws.login);
+    saveUsers(); pushMe(ws.login); pushMe(f);
+  },
+  invite(ws, m) {
+    const r = ws.room, f = String(m.login || '');
+    if (!r || r.state !== 'wait' || !users[ws.login].friends.includes(f) || !online.has(f)) return;
+    (r.invited = r.invited || new Set()).add(f);   // an invited friend may enter a private room without the password
+    send(online.get(f), { t: 'invite', from: ws.login, id: r.id });
+  }
+};
+
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 64 * 1024 });
+const tries = new Map();   // ip -> sign-in / sign-up attempts in the current 10 minutes
+setInterval(() => tries.clear(), 10 * 60 * 1000).unref();
+wss.on('connection', (ws, req) => {
+  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  let count = 0, stamp = Date.now();
+  ws.on('message', raw => {
+    if (Date.now() - stamp > 1000) { stamp = Date.now(); count = 0; }
+    if (++count > 40) return ws.close();
+    let m; try { m = JSON.parse(raw); } catch (e) { return; }
+    if (!m || typeof m.t !== 'string') return;
+    if (m.t === 'reg' || m.t === 'login') {
+      const n = (tries.get(ip) || 0) + 1; tries.set(ip, n);
+      if (n > 30) return err(ws, 'tooMany');
+    }
+    try {
+      if (H[m.t]) return H[m.t](ws, m);
+      if (ws.login && A[m.t]) return A[m.t](ws, m);
+    } catch (e) { console.error(m.t, e); }
+  });
+  ws.on('close', () => {
+    if (!ws.login) return;
+    const login = ws.login;
+    leaveRoom(ws);
+    if (online.get(login) === ws) { online.delete(login); notifyFriends(login); }
+  });
+});
+
+server.listen(PORT, () => console.log('Akopchila: http://localhost:' + PORT));

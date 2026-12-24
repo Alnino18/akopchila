@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Akopchila</title>
+<style>
+  :root { --s-cards:url(assets/cards.png); --s-avatars:url(assets/avatars.png); --s-fx:url(assets/fx.png); --s-buttons:url(assets/buttons.png);
+    --felt:#14532d; --felt2:#0b3a1f; --gold:#f5c542; --ink:#1b1b1f; --red:#c81e2b; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "Segoe UI", Roboto, Arial, sans-serif; color: #fff; overflow: hidden;
+    background: #0b3a1f; user-select: none;
+  }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; }
+  .btn { background: var(--gold); color: #2a1d00; font-weight: 700; padding: 12px 22px; box-shadow: 0 4px 0 #a67c00; }
+  .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #a67c00; }
+  .btn.ghost { background: rgba(255,255,255,.14); color: #fff; box-shadow: none; }
+
+  /* ---------- menu ---------- */
+  #menu { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; overflow: auto; }
+  .panel { background: rgba(0,0,0,.38); border: 1px solid rgba(255,255,255,.15); border-radius: 20px; padding: 26px; width: 100%; max-width: 440px; backdrop-filter: blur(4px); }
+  .logo { text-align: center; font-size: 44px; font-weight: 900; letter-spacing: 1px; color: var(--gold); text-shadow: 0 3px 0 #5a4300; margin: 0; }
+  .logo small { display: block; font-size: 22px; letter-spacing: 8px; color: #fff; text-shadow: none; margin-bottom: 4px; }
+  .sub { text-align: center; opacity: .8; margin: 6px 0 20px; font-size: 14px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0; }
+  .row > span { font-size: 15px; }
+  .seg { display: flex; gap: 6px; }
+  .seg button { background: rgba(255,255,255,.12); color: #fff; padding: 8px 12px; min-width: 40px; }
+  .seg button.on { background: var(--gold); color: #2a1d00; font-weight: 700; }
+  #menu .btn { width: 100%; margin-top: 14px; font-size: 18px; }
+  details { margin-top: 16px; font-size: 14px; line-height: 1.5; }
+  details summary { cursor: pointer; color: var(--gold); font-weight: 600; }
+  details ul { padding-left: 18px; margin: 8px 0 0; }
+
+  /* ---------- table ---------- */
+  #game { position: fixed; inset: 0; display: none; flex-direction: column; }
+  #top { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; font-size: 14px; }
+  #top b { color: var(--gold); font-size: 18px; }
+  #opps { display: flex; justify-content: space-around; gap: 6px; padding: 4px 8px; flex-wrap: wrap; }
+  .opp { text-align: center; padding: 6px 10px; border-radius: 14px; min-width: 84px; background: rgba(0,0,0,.22); border: 2px solid transparent; transition: .2s; }
+  .opp.turn { border-color: var(--gold); box-shadow: 0 0 16px rgba(245,197,66,.6); }
+  .opp { cursor: pointer; }
+  .ava { width: 52px; height: 52px; margin: 0 auto 2px; background-repeat: no-repeat; filter: drop-shadow(0 2px 3px rgba(0,0,0,.5)); }
+  #meAva { display: inline-block; vertical-align: middle; width: 46px; height: 46px; margin: 0 6px 0 0; }
+  .ico { width: 40px; height: 40px; padding: 0; background-color: transparent; background-repeat: no-repeat; margin-left: 6px; }
+  .ico:active { transform: scale(.92); }
+  .fx { position: fixed; width: 80px; height: 80px; z-index: 20; pointer-events: none; background-repeat: no-repeat; transition: left .5s ease-in, top .5s ease-in, transform .5s linear; }
+  #pick { position: fixed; z-index: 15; display: none; gap: 8px; padding: 8px; border-radius: 14px; background: rgba(0,0,0,.7); border: 1px solid var(--gold); }
+  #pick button { width: 54px; height: 54px; background-color: transparent; background-repeat: no-repeat; padding: 0; }
+  .opp .nm { font-size: 13px; font-weight: 600; }
+  .opp .sc { font-size: 12px; opacity: .8; }
+  .mini { display: flex; justify-content: center; margin-top: 4px; height: 26px; }
+  .mini i { width: 17px; height: 25px; margin-left: -9px; background: url(assets/back.png) center / 100% 100% no-repeat; }
+  .mini i:first-child { margin-left: 0; }
+  .mini em { font-style: normal; font-size: 12px; margin-left: 5px; align-self: center; }
+
+  #center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 0; }
+  #piles { display: flex; align-items: center; gap: 22px; }
+  #suitBox { font-weight: 800; width: 54px; height: 54px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 34px; box-shadow: 0 0 0 4px rgba(255,255,255,.25); }
+  #msg { min-height: 44px; max-width: 92vw; text-align: center; font-size: 15px; background: rgba(0,0,0,.32); padding: 10px 16px; border-radius: 14px; }
+  #pend { color: var(--gold); font-weight: 800; }
+
+  .card {
+    --w: 74px; width: var(--w); height: calc(var(--w) * 1.409); border-radius: calc(var(--w) * .09); position: relative; flex: 0 0 auto;
+    background-repeat: no-repeat; box-shadow: 0 3px 8px rgba(0,0,0,.45);
+  }
+  .card.back { background: url(assets/back.png) center / 100% 100% no-repeat; box-shadow: none; filter: drop-shadow(0 3px 5px rgba(0,0,0,.5)); cursor: pointer; }
+  #deck { position: relative; }
+  #deck .cnt { position: absolute; bottom: -22px; left: 0; right: 0; text-align: center; font-size: 13px; opacity: .85; }
+  #deck.hint .card { animation: pulse 1s infinite; border-radius: 10px; }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(245,197,66,.7); } }
+  #pile .card { animation: drop .25s ease-out; }
+  @keyframes drop { from { transform: translateY(-40px) scale(1.15) rotate(-8deg); opacity: .3; } }
+
+  #me { padding: 6px 8px 12px; }
+  #meBar { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 6px; font-size: 14px; }
+  #meBar .who { display: flex; align-items: center; padding: 4px 12px; border-radius: 12px; border: 2px solid transparent; }
+  #meBar .who.turn { border-color: var(--gold); background: rgba(245,197,66,.18); }
+  #hand { display: flex; justify-content: center; padding: 18px 10px 4px; overflow-x: auto; min-height: 140px; }
+  #hand .card { margin-left: -26px; transition: transform .15s; filter: brightness(.62); }
+  #hand .card:first-child { margin-left: 0; }
+  #hand .card.ok { filter: none; cursor: pointer; transform: translateY(-12px); box-shadow: 0 0 0 3px var(--gold), 0 6px 12px rgba(0,0,0,.5); }
+  #hand .card.ok:hover { transform: translateY(-22px); }
+
+  /* ---------- overlays ---------- */
+  .ovl { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+  .ovl.show { display: flex; }
+  .ovl h2 { margin: 0 0 14px; text-align: center; color: var(--gold); }
+  #suits { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  #suits button { font-size: 46px; background: #fff; padding: 14px 26px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td, th { padding: 7px 6px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.14); }
+  td:nth-child(n+2), th:nth-child(n+2) { text-align: right; }
+  tr.win td { color: var(--gold); font-weight: 700; }
+  @media (max-width: 520px) { .card { --w: 60px; } #hand .card { margin-left: -16px; } .opp { min-width: 70px; padding: 5px 6px; } }
+  #bg { position: fixed; inset: 0; z-index: -1; background: url(assets/table.png) center / cover no-repeat; filter: var(--ff, none); }
+  .card.back { filter: var(--bf, hue-rotate(0deg)) drop-shadow(0 3px 5px rgba(0,0,0,.5)); }
+  .mini i { filter: var(--bf, hue-rotate(0deg)); }
+  #meAva, #prof .ava { border-radius: 50%; box-shadow: var(--fr, none); }
+  #prof { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,.08); border-radius: 14px; padding: 10px 14px; margin: 10px 0; font-size: 14px; line-height: 1.5; }
+  #prof .ava { margin: 0; flex: 0 0 auto; }
+  #home { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .hb { background: rgba(255,255,255,.12); color: #fff; padding: 10px 6px; font-size: 14px; display: flex; align-items: center; gap: 8px; justify-content: flex-start; }
+  .hb span { font-size: 22px; }
+  .hb:active, .chip:active { transform: scale(.97); }
+  #setup { margin-top: 10px; border-top: 1px solid rgba(255,255,255,.15); }
+  #oGen .panel, #oEnd .panel { max-height: 88vh; overflow: auto; }
+  .li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.12); font-size: 14px; }
+  .li.done { color: var(--gold); }
+  .btn.sm { padding: 6px 12px; font-size: 13px; box-shadow: none; white-space: nowrap; }
+  .btn.sm[disabled] { opacity: .5; cursor: default; }
+  .chip { background: rgba(255,255,255,.12); color: #fff; padding: 6px 12px; margin: 0 4px 8px 0; }
+  .chip.on { background: var(--gold); color: #2a1d00; font-weight: 700; }
+  .sw { width: 38px; height: 52px; border-radius: 6px; flex: 0 0 auto; background: center / 100% 100% no-repeat; }
+  .sw.round { height: 38px; border-radius: 50%; background: #334155; }
+  .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 12px; }
+  .days div { background: rgba(255,255,255,.1); border-radius: 8px; padding: 8px 2px; text-align: center; font-size: 12px; }
+  .days div.got { background: rgba(245,197,66,.35); } .days div.now { outline: 2px solid var(--gold); }
+  .tc { display: flex; justify-content: center; gap: 8px; margin: 6px 0 12px; }
+  h3 { margin: 14px 0 4px; font-size: 15px; color: var(--gold); }
+  #tbar { height: 4px; margin: 0 12px 4px; background: rgba(255,255,255,.12); border-radius: 2px; overflow: hidden; }
+  #tbar i { display: block; height: 100%; width: 0; background: var(--gold); }
+  #toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 30; display: none; background: rgba(0,0,0,.85); border: 1px solid var(--gold); padding: 10px 16px; border-radius: 12px; font-size: 14px; max-width: 90vw; text-align: center; }
+  .bub { position: fixed; z-index: 12; background: #fff; color: #111; padding: 6px 10px; border-radius: 12px; font-size: 14px; max-width: 200px; box-shadow: 0 2px 8px rgba(0,0,0,.5); pointer-events: none; }
+  #chat { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 14; display: none; background: rgba(0,0,0,.85); border: 1px solid var(--gold); border-radius: 14px; padding: 8px; }
+  #chat .em button { font-size: 24px; background: none; padding: 2px 5px; }
+  #chat form { display: flex; gap: 6px; margin-top: 6px; }
+  #chat input { flex: 1; min-width: 0; border: 0; border-radius: 10px; padding: 8px 10px; font: inherit; }
+  #pick { flex-wrap: wrap; width: 204px; }
+  #pick .gf { background: rgba(255,255,255,.14); color: #fff; font-size: 24px; line-height: 1; }
+  #pick .gf small { display: block; font-size: 10px; margin-top: 2px; }
+  .fx.gift { font-size: 54px; line-height: 80px; text-align: center; }
+  #gCoins { margin-right: 4px; font-weight: 700; color: var(--gold); }
+  #top > span:last-child { display: flex; align-items: center; }
+  #endX { text-align: center; margin-top: 12px; color: var(--gold); font-weight: 700; }
+  /* ---- table layout: big hand, big piles, clearer opponents ---- */
+  #hand .card { --w: clamp(84px, 21vw, 124px); margin-left: calc(var(--w) * -.34); }
+  #hand { min-height: calc(clamp(84px, 21vw, 124px) * 1.409 + 34px); padding-top: 26px; }
+  #piles .card { --w: clamp(84px, 20vw, 112px); }
+  #piles { gap: 26px; }
+  #deck .cnt { top: -26px; bottom: auto; font-size: 18px; font-weight: 700; opacity: 1; }
+  #msg { margin-top: 34px; }
+  .opp .ava { width: 66px; height: 66px; }
+  .opp .nm { font-size: 14px; } .opp .sc { font-size: 13px; }
+  .mini { height: 40px; align-items: center; }
+  .mini i { width: 27px; height: 39px; margin-left: -15px; }
+  .mini em { min-width: 26px; height: 26px; line-height: 26px; border-radius: 13px; background: #dc2626; color: #fff; font-size: 15px; font-weight: 800; margin-left: 6px; padding: 0 6px; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+  #me { display: flex; flex-direction: column; padding-bottom: 6px; }
+  #tbar { order: 0; } #hand { order: 1; } 
+  #meBar { order: 2; flex-direction: row-reverse; background: rgba(0,0,0,.45); border-radius: 14px; padding: 6px 10px; margin: 0 4px; min-height: 58px; position: relative; z-index: 2; }
+  #meBar .who { font-size: 15px; font-weight: 600; }
+  #bPass { font-size: 17px; padding: 10px 22px !important; }
+  #top span { white-space: nowrap; }
+  @media (max-width: 520px) { #hand .card { margin-left: calc(var(--w) * -.34); } #top { padding: 6px 8px; font-size: 12px; } #top b { font-size: 14px; } .ico { width: 32px; height: 32px; margin-left: 4px; } }
+  .inp { width: 100%; border: 0; border-radius: 10px; padding: 9px 10px; font: inherit; margin: 4px 0; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #64748b; margin-right: 6px; } .dot.on { background: #22c55e; }
+  #inv { position: fixed; top: 110px; left: 50%; transform: translateX(-50%); z-index: 31; display: none; background: rgba(0,0,0,.9); border: 1px solid var(--gold); padding: 10px 14px; border-radius: 12px; font-size: 14px; text-align: center; }
+  #meAva.talk { outline: 3px solid #22c55e; outline-offset: 2px; }
+  #meAva { touch-action: none; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="toast"></div>
+
+<div id="menu">
+  <div class="panel">
+    <h1 class="logo"><small>♠ ♥ ♣ ♦</small>Akopchila</h1>
+    <p class="sub" data-t="sub"></p>
+    <div class="row"><span data-t="lang"></span><div class="seg" id="sLang"><button data-v="uz">Ўзб</button><button data-v="ru">Рус</button></div></div>
+    <div id="prof"></div>
+    <div id="home"></div>
+    <div id="setup" hidden>
+    <div class="row"><span data-t="players"></span><div class="seg" id="sPl"><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button></div></div>
+    <div class="row"><span data-t="deck"></span><div class="seg" id="sDeck"><button>36</button><button>52</button></div></div>
+    <div class="row"><span data-t="hand"></span><div class="seg" id="sHand"><button>4</button><button>5</button><button>6</button></div></div>
+    <div class="row"><span>🪙</span><div class="seg" id="sStake"><button data-v="0">0</button><button data-v="100">100</button><button data-v="500">500</button><button data-v="1000">1K</button><button data-v="5000">5K</button></div></div>
+    <div class="row"><span>⏱</span><div class="seg" id="sSpeed"><button data-v="n">30s</button><button data-v="f">⚡ 12s</button></div></div>
+    <button class="btn" id="bStart" data-t="start"></button>
+    </div>
+    <details><summary data-t="rulesT"></summary><ul id="rules"></ul></details>
+  </div>
+</div>
+
+<div id="game">
+  <div id="top"><span><b>Akopchila</b> · <span id="roundNo"></span></span><span><span id="gCoins"></span><button class="ico" id="bChat" style="font-size:24px">💬</button><button class="ico" id="bSnd"></button><button class="ico" id="bRe"></button><button class="ico" id="bMenu"></button></span></div>
+  <div id="opps"></div>
+  <div id="center">
+    <div id="piles">
+      <div id="deck"><div class="card back"></div><div class="cnt"></div></div>
+      <div id="pile"></div>
+      <div id="suitBox"></div>
+    </div>
+    <div id="msg"></div>
+  </div>
+  <div id="me">
+    <div id="tbar"><i></i></div>
+    <div id="meBar"><span class="who"><i class="ava" id="meAva"></i><span id="meWho"></span></span><button class="btn" id="bPass" style="padding:8px 18px;display:none"></button></div>
+    <div id="hand"></div>
+  </div>
+</div>
+
+<div id="pick"><button data-k="0"></button><button data-k="2"></button></div>
+<div class="ovl" id="oSuit"><div class="panel"><h2 data-t="pick"></h2><div id="suits"></div></div></div>
+<div class="ovl" id="oEnd"><div class="panel"><h2 id="endT"></h2><table id="endTab"></table><div id="endX"></div><button class="btn" id="bNext" style="width:100%;margin-top:16px"></button></div></div>
+
+<div class="ovl" id="oGen"><div class="panel"><h2 id="genT"></h2><div id="genB"></div><button class="btn ghost" id="genX" style="width:100%;margin-top:14px">✕</button></div></div>
+<div id="chat"><div class="em"></div><form><input id="chatIn" maxlength="60" autocomplete="off"><button class="btn sm">➤</button></form></div>
+
+<script>
+const LIMIT = 108;
+const SUITS = ['♠', '♥', '♣', '♦'];
+const RED = { '♥': 1, '♦': 1 };
+const R36 = ['6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+const R52 = ['2', '3', '4', '5'].concat(R36);
+const POINTS = { J: 2, Q: 20, K: 4, A: 11 };
+const BOTS = ['Anvar', 'Dilnoza', 'Sardor', 'Malika', 'Jasur'];
+
+const T = {
+  uz: {
+    sub: 'Қўлингиздаги карталардан биринчи бўлиб қутулинг!', lang: 'Тил', players: 'Ўйинчилар', deck: 'Колода', hand: 'Қўлдаги карта',
+    start: 'Ўйинни бошлаш', rulesT: 'Қоидалар', pick: 'Мастни танланг', you: 'Сиз', round: 'Раунд', pts: 'очко',
+    yourTurn: 'Сизнинг юришингиз', pass: 'Ўтказиш', take: 'Олиш', cover: '8 ни ёпинг!',
+    played: '{n}: {c}', drew: '{n} {k} та карта олди', passed: '{n} юришни ўтказди', skip: '{n} юришни ўтказиб юборади',
+    chose: '{n} мастни танлади: {s}', mustTake: '{k} та карта олинг ёки {r} билан ёпинг', noMove: 'Юриш йўқ — колодадан олинг',
+    roundEnd: 'Раунд тугади', gameEnd: 'Ўйин тугади', winner: 'Ғолиб: {n}', next: 'Кейинги раунд', again: 'Янги ўйин',
+    hitT: '{n}га помидор тегди!', hitS: '{n}га тапок тегди!',
+    cName: 'Ўйинчи', cRound: 'Раунд', cTotal: 'Жами', reset: '108 → 0!',
+    rules: [
+      'Масти ёки қиймати бир хил картани ташланг. Юриш бўлмаса — колодадан битта олинг.',
+      'K♠ — кейинги ўйинчи 4 та карта олади ва юришни ўтказади.',
+      '6 ва 7 — кейинги ўйинчи 1 ёки 2 та олади, агар шундай карта билан ёпмаса.',
+      'Дамани (Q) исталган картага қўйиш мумкин — мастни ўзингиз танлайсиз.',
+      'Туз (A) — кейинги ўйинчи юришни ўтказади. 8 ни ўзингиз ёпишингиз шарт.',
+      'Очколар: A — 11, Q — 20, K — 4, J — 2, қолганлари — ўз қиймати. Дама билан тугатсангиз −20.',
+      'Роппа-роса 108 йиғилса — ҳисоб 0 га тушади. 108 дан ошган ютқазади, энг кам очколи ғолиб.'
+    ]
+  },
+  ru: {
+    sub: 'Избавьтесь от карт первым!', lang: 'Язык', players: 'Игроки', deck: 'Колода', hand: 'Карт в руке',
+    start: 'Начать игру', rulesT: 'Правила', pick: 'Выберите масть', you: 'Вы', round: 'Раунд', pts: 'очк.',
+    yourTurn: 'Ваш ход', pass: 'Пас', take: 'Взять', cover: 'Покройте восьмёрку!',
+    played: '{n}: {c}', drew: '{n} берёт карт: {k}', passed: '{n} пасует', skip: '{n} пропускает ход',
+    chose: '{n} заказывает масть: {s}', mustTake: 'Возьмите {k} или покройте картой {r}', noMove: 'Нет хода — возьмите из колоды',
+    roundEnd: 'Раунд окончен', gameEnd: 'Игра окончена', winner: 'Победитель: {n}', next: 'Следующий раунд', again: 'Новая игра',
+    hitT: 'Помидор попал: {n}!', hitS: 'Тапок попал: {n}!',
+    cName: 'Игрок', cRound: 'Раунд', cTotal: 'Всего', reset: '108 → 0!',
+    rules: [
+      'Кладите карту той же масти или того же достоинства. Нет хода — возьмите одну из колоды.',
+      'K♠ — следующий игрок берёт 4 карты и пропускает ход.',
+      '6 и 7 — следующий берёт 1 или 2 карты, если не покроет такой же.',
+      'Даму (Q) можно положить на любую карту — масть выбираете вы.',
+      'Туз (A) — следующий пропускает ход. Восьмёрку нужно покрыть самому.',
+      'Очки: A — 11, Q — 20, K — 4, J — 2, остальные — по номиналу. Закончили дамой: −20.',
+      'Ровно 108 — счёт обнуляется. Кто перебрал 108 — проиграл, побеждает тот, у кого меньше очков.'
+    ]
+  }
+};
+
+const cfg = { lang: 'uz', n: 4, deck: 36, hand: 5, sound: true };
+// sprite sheets in assets/: cards 13x4, avatars 3x2, fx 2x2, buttons 4x2
+function spr(file, cols, rows, i) {
+  const x = i % cols, y = Math.floor(i / cols);
+  return 'background-image:var(--s-' + file + ');background-size:' + cols * 100 + '% ' + rows * 100 + '%;background-position:' +
+    (cols > 1 ? x / (cols - 1) * 100 : 0) + '% ' + (rows > 1 ? y / (rows - 1) * 100 : 0) + '%;';
+}
+let actx = null;
+function beep(f, d) {
+  if (!cfg.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = f; o.type = 'triangle'; g.gain.value = .08;
+    g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + (d || .12));
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + (d || .12));
+  } catch (e) {}
+}
+let G = null;
+const $ = id => document.getElementById(id);
+const t = (k, v) => { let s = T[cfg.lang][k]; for (const x in v || {}) s = s.replace('{' + x + '}', v[x]); return s; };
+
+/* ---------- menu ---------- */
+function seg(id, key, num) {
+  const box = $(id);
+  const upd = () => [...box.children].forEach(b => b.classList.toggle('on', String(cfg[key]) === (b.dataset.v || b.textContent)));
+  box.onclick = e => { if (e.target.tagName !== 'BUTTON') return; const v = e.target.dataset.v || e.target.textContent; cfg[key] = num ? +v : v; upd(); applyLang(); };
+  upd();
+}
+function applyLang() {
+  document.documentElement.lang = cfg.lang;
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
+  $('rules').innerHTML = T[cfg.lang].rules.map(r => '<li>' + r + '</li>').join('');
+  if (G) render();
+  if (window.save) save();
+}
+seg('sLang', 'lang'); seg('sPl', 'n', 1); seg('sDeck', 'deck', 1); seg('sHand', 'hand', 1);
+applyLang();
+$('bStart').onclick = newGame;
+$('bMenu').style.cssText = spr('buttons', 4, 2, 0);
+$('bRe').style.cssText = spr('buttons', 4, 2, 6);
+$('meAva').style.cssText = spr('avatars', 3, 2, 5);
+const sndIcon = () => $('bSnd').style.cssText = spr('buttons', 4, 2, cfg.sound ? 4 : 5);
+sndIcon();
+$('bSnd').onclick = () => { cfg.sound = !cfg.sound; sndIcon(); beep(660); };
+$('bRe').onclick = () => { if (G && G.online) return; clearTimeout(timer); newGame(); };
+$('bMenu').onclick = () => { clearTimeout(timer); G = null; $('game').style.display = 'none'; $('menu').style.display = 'flex'; };
+
+/* ---------- engine ---------- */
+let timer = 0;
+const later = (f, ms) => { clearTimeout(timer); timer = setTimeout(f, (ms || 900) * (cfg.speed === 'f' ? .55 : 1)); };
+const pts = c => POINTS[c.r] || +c.r;
+const name = p => p.bot ? p.name : t('you');
+const cardTxt = c => c.r + c.s;
+
+function newGame() {
+  if (!preGame()) return;
+  const players = [{ bot: false, hand: [], score: 0 }];
+  for (let i = 1; i < cfg.n; i++) players.push({ bot: true, name: BOTS[i - 1], ava: i - 1, hand: [], score: 0 });
+  G = { players, round: 0, dealer: -1, stake: TOUR ? 0 : cfg.stake };
+  $('menu').style.display = 'none'; $('game').style.display = 'flex';
+  newRound();
+}
+
+function newRound() {
+  $('oEnd').classList.remove('show');
+  G.round++;
+  G.dealer = (G.dealer + 1) % G.players.length;
+  const deck = [];
+  for (const s of SUITS) for (const r of (cfg.deck === 36 ? R36 : R52)) deck.push({ r, s });
+  for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+  G.deck = deck;
+  G.players.forEach(p => p.hand = deck.splice(0, cfg.hand));
+  G.pile = [deck.pop()];
+  G.suit = G.pile[0].s;
+  G.pending = 0; G.pendRank = ''; G.mustCover = false; G.hasDrawn = false; G.lock = false;
+  G.cur = (G.dealer + 1) % G.players.length;
+  G.msg = '';
+  startTurn();
+}
+
+function canPlay(c) {
+  if (G.pending) return c.r === G.pendRank;
+  const top = G.pile[G.pile.length - 1];
+  return c.r === 'Q' || c.s === G.suit || c.r === top.r;
+}
+function draw(p, n) {
+  let k = 0;
+  for (; k < n; k++) {
+    if (!G.deck.length) {
+      const top = G.pile.pop();
+      G.deck = G.pile; G.pile = [top];
+      for (let i = G.deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [G.deck[i], G.deck[j]] = [G.deck[j], G.deck[i]]; }
+    }
+    if (!G.deck.length) break;
+    p.hand.push(G.deck.pop());
+  }
+  if (k) beep(300, .08);
+  return k;
+}
+const advance = n => { G.cur = (G.cur + n) % G.players.length; };
+function endTurn(n) { G.mustCover = false; advance(n); later(startTurn, 700); }
+
+function startTurn() {
+  if (!G) return;
+  const p = G.players[G.cur];
+  G.hasDrawn = false; G.lock = false;
+  if (G.pending && !p.hand.some(canPlay)) {
+    const k = draw(p, G.pending);
+    G.msg = t('drew', { n: name(p), k }); G.pending = 0; G.lock = true;
+    render(); return endTurn(1);
+  }
+  if (p.bot) { G.lock = true; render(); return later(botMove); }
+  if (G.pending) G.msg = t('mustTake', { k: G.pending, r: G.pendRank });
+  else if (G.mustCover) G.msg = t('cover');
+  else if (!p.hand.some(canPlay)) G.msg = t('noMove');
+  render();
+}
+
+function play(p, c, suitChoice) {
+  p.hand.splice(p.hand.indexOf(c), 1);
+  G.pile.push(c); G.suit = c.s; G.mustCover = false; G.hasDrawn = false; G.lock = true;
+  G.msg = t('played', { n: name(p), c: cardTxt(c) });
+  beep(p.hand.length ? 520 : 880, p.hand.length ? .1 : .4);
+  if (!p.bot) onPlayed(c);
+  if (!p.hand.length) { render(); return later(() => endRound(p, c), 800); }
+  const nx = G.players[(G.cur + 1) % G.players.length];
+  switch (c.r) {
+    case 'Q':
+      if (p.bot) { G.suit = suitChoice; G.msg = t('chose', { n: name(p), s: G.suit }); break; }
+      render(); return askSuit();
+    case 'A': G.msg += ' · ' + t('skip', { n: name(nx) }); render(); return endTurn(2);
+    case '8': G.mustCover = true; render(); return later(startTurn, 700);
+    case '6': G.pending += 1; G.pendRank = '6'; break;
+    case '7': G.pending += 2; G.pendRank = '7'; break;
+    case 'K':
+      if (c.s === '♠') { const k = draw(nx, 4); G.msg += ' · ' + t('drew', { n: name(nx), k }); render(); return endTurn(2); }
+  }
+  render(); endTurn(1);
+}
+
+function botMove() {
+  if (!G) return;
+  const p = G.players[G.cur];
+  let ok = p.hand.filter(canPlay);
+  if (!ok.length && !G.pending) {
+    do { if (!draw(p, 1)) break; ok = p.hand.filter(canPlay); } while (!ok.length && G.mustCover);
+    if (!ok.length) { G.msg = t('passed', { n: name(p) }); render(); return endTurn(1); }
+  }
+  // keep queens for later, dump expensive cards first
+  ok.sort((a, b) => (a.r === 'Q') - (b.r === 'Q') || pts(b) - pts(a));
+  const c = ok[0];
+  let best = c.s;
+  if (c.r === 'Q') {
+    const cnt = {};
+    p.hand.forEach(x => { if (x !== c) cnt[x.s] = (cnt[x.s] || 0) + 1; });
+    best = SUITS.reduce((a, s) => (cnt[s] || 0) > (cnt[a] || 0) ? s : a, c.s);
+  }
+  play(p, c, best);
+}
+
+/* ---------- human input ---------- */
+function clickCard(c) {
+  if (!G || G.lock || G.cur !== 0 || !canPlay(c)) return;
+  if (G.online) return onlCard(c);
+  play(G.players[0], c);
+}
+function clickDeck() {
+  if (!G || G.lock || G.cur !== 0) return;
+  if (G.online) return onlAct('draw');
+  const p = G.players[0];
+  if (G.pending) {
+    const k = draw(p, G.pending);
+    G.msg = t('drew', { n: name(p), k }); G.pending = 0; G.lock = true;
+    render(); return endTurn(1);
+  }
+  if (G.hasDrawn && !G.mustCover) return;
+  const k = draw(p, 1);
+  G.hasDrawn = true;
+  const ok = p.hand.some(canPlay);
+  if (!k || (!ok && !G.mustCover)) return doPass();
+  G.msg = ok ? t('yourTurn') : t('cover');
+  render();
+}
+function doPass() {
+  if (!G || G.lock || G.cur !== 0) return;
+  if (G.online) return onlAct('pass');
+  G.msg = t('passed', { n: t('you') }); G.lock = true;
+  render(); endTurn(1);
+}
+function askSuit() {
+  $('suits').innerHTML = '';
+  SUITS.forEach(s => {
+    const b = document.createElement('button');
+    b.textContent = s; b.style.color = RED[s] ? 'var(--red)' : 'var(--ink)';
+    b.onclick = () => {
+      $('oSuit').classList.remove('show');
+      G.suit = s; G.msg = t('chose', { n: t('you'), s });
+      render(); endTurn(1);
+    };
+    $('suits').appendChild(b);
+  });
+  $('oSuit').classList.add('show');
+}
+$('deck').onclick = clickDeck;
+$('bPass').onclick = doPass;
+
+/* ---------- round end ---------- */
+function endRound(winner, last) {
+  const rows = G.players.map(p => {
+    let add = p.hand.reduce((s, c) => s + pts(c), 0);
+    if (p === winner && last.r === 'Q') add = -20;
+    p.score = Math.max(0, p.score + add);
+    let note = '';
+    if (p.score === LIMIT) { p.score = 0; note = ' ' + t('reset'); if (!p.bot) inc('resets'); }
+    return { p, add, note };
+  });
+  const over = G.players.some(p => p.score > LIMIT);
+  const min = Math.min(...G.players.map(p => p.score));
+  const champ = G.players.find(p => p.score === min);
+  $('endT').textContent = over ? t('gameEnd') + ' — ' + t('winner', { n: name(champ) }) : t('roundEnd') + ' — ' + name(winner);
+  $('endTab').innerHTML = '<tr><th>' + t('cName') + '</th><th>' + t('cRound') + '</th><th>' + t('cTotal') + '</th></tr>' +
+    rows.map(r => '<tr class="' + ((over ? r.p === champ : r.p === winner) ? 'win' : '') + '"><td>' + name(r.p) + '</td><td>' +
+      (r.add > 0 ? '+' : '') + r.add + '</td><td>' + r.p.score + r.note + '</td></tr>').join('');
+  $('bNext').textContent = over ? t('again') : t('next');
+  $('bNext').onclick = over ? newGame : newRound;
+  afterRound(winner, last, over, champ);
+  $('oEnd').classList.add('show');
+}
+
+/* ---------- render ---------- */
+function cardEl(c) {
+  const d = document.createElement('div');
+  d.className = 'card';
+  d.style.cssText = spr('cards', 13, 4, SUITS.indexOf(c.s) * 13 + R52.indexOf(c.r));
+  return d;
+}
+
+/* ---------- reactions: tomato / slipper ---------- */
+let pickAt = -1;
+$('opps').onclick = e => {
+  const o = e.target.closest('.opp'); if (!o) return;
+  pickAt = +o.dataset.i;
+  const r = o.getBoundingClientRect(), pk = $('pick');
+  pk.style.display = 'flex';
+  pk.style.left = Math.max(6, Math.min(innerWidth - 140, r.left + r.width / 2 - 66)) + 'px';
+  pk.style.top = (r.bottom + 6) + 'px';
+  e.stopPropagation();
+};
+document.addEventListener('click', () => $('pick').style.display = 'none');
+[...$('pick').children].forEach(b => {
+  b.style.cssText = spr('fx', 2, 2, +b.dataset.k);
+  b.onclick = () => throwAt(pickAt, +b.dataset.k);
+});
+function throwAt(i, k) {
+  const o = document.querySelector('.opp[data-i="' + i + '"]'); if (!o) return;
+  const r = o.getBoundingClientRect(), el = document.createElement('div');
+  el.className = 'fx';
+  el.style.cssText = spr('fx', 2, 2, k) + 'left:' + (innerWidth / 2 - 40) + 'px;top:' + (innerHeight - 200) + 'px';
+  document.body.appendChild(el);
+  el.getBoundingClientRect();
+  el.style.left = (r.left + r.width / 2 - 40) + 'px'; el.style.top = (r.top + 4) + 'px'; el.style.transform = 'rotate(540deg)';
+  setTimeout(() => {
+    el.style.cssText = spr('fx', 2, 2, k + 1) + 'left:' + (r.left + r.width / 2 - 40) + 'px;top:' + (r.top + 4) + 'px;transition:none';
+    beep(k ? 180 : 120, .2);
+    if (G) { G.msg = t(k ? 'hitS' : 'hitT', { n: G.players[i].name }); render(); }
+    setTimeout(() => el.remove(), 1100);
+  }, 520);
+}
+function render() {
+  if (!G) return;
+  $('roundNo').textContent = t('round') + ' ' + G.round;
+  $('opps').innerHTML = G.players.slice(1).map((p, i) =>
+    '<div class="opp' + (G.cur === i + 1 ? ' turn' : '') + '" data-i="' + (i + 1) + '"><div class="ava" style="' + spr('avatars', 3, 2, p.ava) + '"></div>' +
+    '<div class="nm">' + p.name + (p.gift || '') + '</div><div class="sc">' + p.score + ' ' + t('pts') + '</div>' +
+    '<div class="mini">' + '<i></i>'.repeat(Math.min(p.hand.length, 6)) + '<em>' + p.hand.length + '</em></div></div>').join('');
+
+  const pile = $('pile'), top = G.pile[G.pile.length - 1];
+  if (pile.dataset.k !== cardTxt(top) + G.pile.length) { pile.innerHTML = ''; pile.appendChild(cardEl(top)); pile.dataset.k = cardTxt(top) + G.pile.length; }
+  $('suitBox').textContent = G.suit; $('suitBox').style.color = RED[G.suit] ? 'var(--red)' : 'var(--ink)';
+  $('deck').querySelector('.cnt').textContent = G.deck.length;
+  $('msg').innerHTML = (G.msg || '&nbsp;') + (G.pending ? ' <span id="pend">+' + G.pending + '</span>' : '');
+
+  const me = G.players[0], mine = G.cur === 0 && !G.lock;
+  const order = c => SUITS.indexOf(c.s) * 20 + R52.indexOf(c.r);
+  const hand = $('hand'); hand.innerHTML = '';
+  me.hand.slice().sort((a, b) => order(a) - order(b)).forEach(c => {
+    const el = cardEl(c);
+    if (mine && canPlay(c)) { el.classList.add('ok'); el.onclick = () => clickCard(c); }
+    hand.appendChild(el);
+  });
+  const anyOk = mine && me.hand.some(canPlay);
+  $('deck').classList.toggle('hint', mine && (!anyOk || !!G.pending) && (!G.hasDrawn || G.mustCover));
+  $('meWho').textContent = (mine ? t('yourTurn') : t('you')) + ' · ' + me.score + ' ' + t('pts');
+  $('meWho').classList.toggle('turn', G.cur === 0);
+  const pb = $('bPass');
+  pb.style.display = mine && (G.pending || (G.hasDrawn && !G.mustCover)) ? '' : 'none';
+  pb.textContent = G.pending ? t('take') + ' +' + G.pending : t('pass');
+  pb.onclick = G.pending ? clickDeck : doPass;
+}
+</script>
+<script>
+/* ================= profile, economy, meta features ================= */
+const L = (u, r) => cfg.lang === 'uz' ? u : r;
+const KEY = 'akopchila1';
+const today = d => { d = d || new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+let P = { coins: 1000, xp: 0, st: {}, ach: {}, own: { back: [0], felt: [0], frame: [0] }, eq: { back: 0, felt: 0, frame: 0 },
+  bonus: { last: '', day: 0 }, q: { date: '', prog: {}, claimed: {} }, day: { date: '', wins: 0, got: false }, tutor: false, lang: 'uz' };
+try { Object.assign(P, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+cfg.stake = 100; cfg.speed = 'n';
+let TOUR = null;
+const S = k => P.st[k] || 0;
+const inc = (k, n) => { P.st[k] = S(k) + (n || 1); };
+const level = () => Math.floor(Math.sqrt(P.xp / 100)) + 1;
+const rank = () => { const l = level(); return l >= 15 ? L('Афсона', 'Легенда') : l >= 10 ? L('Гроссмейстер', 'Гроссмейстер') : l >= 6 ? L('Уста', 'Мастер') : l >= 3 ? L('Ҳаваскор', 'Любитель') : L('Янги ўйинчи', 'Новичок'); };
+function toast(s) { const e = $('toast'); e.textContent = s; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', 2400); }
+function save() {
+  checkAch(); P.lang = cfg.lang;
+  try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) {}
+  if ($('menu').style.display !== 'none') home();
+}
+
+/* ---------- achievements: 16 families, 43 tiers ---------- */
+const ACH = [
+  ['games', [1, 10, 50], 'Ўйин ўйнанг', 'Сыграйте игр', () => S('games')],
+  ['gwins', [1, 5, 25], 'Ўйинда ғолиб бўлинг', 'Выиграйте игр', () => S('gwins')],
+  ['rwins', [1, 10, 50, 200], 'Раунд ютинг', 'Выиграйте раундов', () => S('rwins')],
+  ['cards', [50, 500], 'Карта ташланг', 'Сходите картами', () => S('cards')],
+  ['tomato', [1, 10, 50], 'Помидор отинг', 'Бросьте помидоров', () => S('tomato')],
+  ['slipper', [1, 10, 50], 'Тапок отинг', 'Бросьте тапков', () => S('slipper')],
+  ['gifts', [1, 10, 50], 'Совға юборинг', 'Подарите подарков', () => S('gifts')],
+  ['msgs', [1, 20, 100], 'Хабар ёзинг', 'Напишите сообщений', () => S('msgs')],
+  ['coins', [5000, 20000, 100000], 'Фишка тўпланг', 'Накопите фишек', () => P.coins],
+  ['level', [5, 10, 20], 'Даражага етинг', 'Достигните уровня', level],
+  ['streak', [3, 7], 'Кетма-кет кун киринг', 'Заходите дней подряд', () => P.bonus.day],
+  ['tour', [1, 5, 10], 'Турнир ютинг', 'Выиграйте турниров', () => S('tour')],
+  ['queen', [1, 10], 'Дама билан тугатинг', 'Закончите дамой', () => S('queen')],
+  ['kspade', [1, 10], 'K♠ ташланг', 'Сходите K♠', () => S('kspade')],
+  ['resets', [1, 5], 'Роппа-роса 108 йиғинг', 'Наберите ровно 108', () => S('resets')],
+  ['shop', [1, 5], 'Дўкондан харид қилинг', 'Купите в магазине', () => P.own.back.length + P.own.felt.length + P.own.frame.length - 3]
+];
+function checkAch() {
+  ACH.forEach(a => a[1].forEach((n, i) => {
+    if (!P.ach[a[0] + n] && a[4]() >= n) { P.ach[a[0] + n] = 1; P.coins += 100 * (i + 1); toast('🏅 ' + L(a[2], a[3]) + ': ' + n + ' · +' + 100 * (i + 1) + ' 🪙'); }
+  }));
+}
+
+/* ---------- daily quests ---------- */
+const QUESTS = [
+  ['r3', 3, 200, '3 раунд ўйнанг', 'Сыграйте 3 раунда'], ['w1', 1, 300, 'Битта раунд ютинг', 'Выиграйте раунд'],
+  ['t3', 3, 150, '3 марта помидор ёки тапок отинг', 'Бросьте помидор или тапок 3 раза'], ['c20', 20, 150, '20 та карта ташланг', 'Сходите 20 картами']
+];
+function q(id, n) {
+  if (P.q.date !== today()) P.q = { date: today(), prog: {}, claimed: {} };
+  if (id) P.q.prog[id] = (P.q.prog[id] || 0) + (n || 0);
+  return P.q;
+}
+
+/* ---------- game hooks ---------- */
+function preGame() {
+  const st = TOUR ? 0 : cfg.stake;
+  if (st > P.coins) { toast(L('Фишка етмайди', 'Не хватает фишек')); return false; }
+  P.coins -= st; $('oGen').classList.remove('show'); save(); return true;
+}
+function onPlayed(c) { inc('cards'); q('c20', 1); if (c.r === 'K' && c.s === '♠') inc('kspade'); }
+function afterRound(winner, last, over, champ) {
+  const me = G.players[0], x = []; let xp = 10;
+  inc('rounds'); q('r3', 1);
+  if (winner === me) { inc('rwins'); q('w1', 1); xp += 50; if (last.r === 'Q') inc('queen'); }
+  if (over) {
+    inc('games');
+    const pot = G.stake * G.players.length, won = champ === me;
+    if (won) {
+      inc('gwins'); xp += 200;
+      if (P.day.date !== today()) P.day = { date: today(), wins: 0, got: false };
+      P.day.wins++;
+      if (pot) { P.coins += pot; x.push('+' + pot + ' 🪙'); }
+    }
+    if (TOUR) {
+      if (won && ++TOUR.stage >= 3) { P.coins += 10000; inc('tour'); TOUR = null; x.push('🏆 ' + L('Турнир ғолиби!', 'Победа в турнире!') + ' +10000 🪙'); $('bNext').textContent = L('Менюга', 'В меню'); $('bNext').onclick = goHome; }
+      else if (won) { x.push(L('Кейинги босқич: ', 'Следующий этап: ') + STAGES[TOUR.stage]); $('bNext').textContent = L('Давом этиш', 'Продолжить'); }
+      else { TOUR = null; x.push(L('Турнирдан чиқдингиз', 'Вы выбыли из турнира')); $('bNext').textContent = L('Менюга', 'В меню'); $('bNext').onclick = goHome; }
+    }
+  }
+  P.xp += xp; x.push('+' + xp + ' XP');
+  $('endX').textContent = x.join(' · ');
+  save();
+}
+function goHome() {
+  if (G && G.online) onlLeave();
+  clearTimeout(timer); G = null; TOUR = null;
+  $('oEnd').classList.remove('show'); $('chat').style.display = 'none';
+  $('game').style.display = 'none'; $('menu').style.display = 'flex';
+  if (P.coins < 100) { P.coins += 500; toast(L('Бепул 500 фишка берилди', 'Выдано 500 бесплатных фишек')); }
+  save();
+}
+$('bMenu').onclick = goHome;
+
+/* ---------- turn timer (auto-move when it runs out) ---------- */
+let tLeft = 0;
+function autoMove() {
+  if ($('oSuit').classList.contains('show')) return $('suits').firstChild.click();
+  const c = G.players[0].hand.find(canPlay);
+  if (c) clickCard(c); else if (!G.pending && G.hasDrawn && !G.mustCover) doPass(); else clickDeck();
+}
+setInterval(() => {
+  const bar = $('tbar').firstChild;
+  $('gCoins').textContent = '🪙 ' + P.coins;
+  const mine = G && G.cur === 0 && (!G.lock || $('oSuit').classList.contains('show')) && !$('oEnd').classList.contains('show');
+  if (!mine) { tLeft = 0; bar.style.width = '0'; return; }
+  const full = G.secs || (cfg.speed === 'f' ? 12 : 30);
+  if (tLeft <= 0) tLeft = full;
+  tLeft -= .25; bar.style.width = (tLeft / full * 100) + '%';
+  if (tLeft <= 0) autoMove();
+}, 250);
+
+/* ---------- chat, reactions, gifts ---------- */
+const anchor = i => i ? document.querySelector('.opp[data-i="' + i + '"]') : $('meAva');
+function say(i, s) {
+  const a = anchor(i); if (!a || !G) return;
+  const r = a.getBoundingClientRect(), b = document.createElement('div');
+  b.className = 'bub'; b.textContent = s; document.body.appendChild(b);
+  b.style.left = Math.max(6, Math.min(innerWidth - b.offsetWidth - 6, r.left + r.width / 2 - b.offsetWidth / 2)) + 'px';
+  b.style.top = (i ? r.bottom + 4 : r.top - b.offsetHeight - 6) + 'px';
+  setTimeout(() => b.remove(), 2600);
+}
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const LINES = () => L(['Зўр юриш!', 'Тезроқ юринг!', 'Ҳа-ҳа 😂', 'Омад кулиб боқди', 'Кўрамиз ҳали...', 'Вой!', '👍'], ['Отличный ход!', 'Ходи быстрее!', 'Ха-ха 😂', 'Повезло', 'Ещё посмотрим...', 'Ой!', '👍']);
+function botSay(i, s, ms) { setTimeout(() => { if (G && G.players[i]) say(i, s || rnd(LINES())); }, ms || 1100); }
+function sendMsg(s) {
+  s = s.trim(); if (!s || !G) return;
+  inc('msgs'); save();
+  if (G.online) return onlSend({ t: 'chat', s });
+  say(0, s);
+  if (G.players.length > 1) botSay(1 + Math.floor(Math.random() * (G.players.length - 1)));
+}
+$('chat').querySelector('.em').innerHTML = ['😀', '😂', '😡', '👍', '👏', '😭', '🔥', '🤝'].map(e => '<button type="button">' + e + '</button>').join('');
+$('chat').querySelector('.em').onclick = e => { if (e.target.tagName === 'BUTTON') sendMsg(e.target.textContent); };
+$('chat').querySelector('form').onsubmit = e => { e.preventDefault(); sendMsg($('chatIn').value); $('chatIn').value = ''; };
+$('bChat').onclick = e => { const c = $('chat'); c.style.display = c.style.display === 'block' ? 'none' : 'block'; e.stopPropagation(); };
+$('chat').onclick = e => e.stopPropagation();
+document.addEventListener('click', () => $('chat').style.display = 'none');
+
+function fly(el, from, to, done) {
+  const f = anchor(from).getBoundingClientRect(), r = anchor(to).getBoundingClientRect();
+  el.style.left = (f.left + f.width / 2 - 40) + 'px'; el.style.top = (f.top + f.height / 2 - 40) + 'px';
+  document.body.appendChild(el); el.getBoundingClientRect();
+  const x = (r.left + r.width / 2 - 40) + 'px', y = (r.top + r.height / 2 - 40) + 'px';
+  el.style.left = x; el.style.top = y;
+  setTimeout(() => done(x, y), 520);
+}
+function throwAt(i, k, from) {
+  if (!G || !anchor(i)) return;
+  from = from || 0;
+  if (!from) { inc(k ? 'slipper' : 'tomato'); q('t3', 1); save(); }
+  if (G.online) return onlSend({ t: 'fx', to: onlAbs(i), k });
+  const el = document.createElement('div');
+  el.className = 'fx'; el.style.cssText = spr('fx', 2, 2, k);
+  fly(el, from, i, (x, y) => {
+    el.style.cssText = spr('fx', 2, 2, k + 1) + 'left:' + x + ';top:' + y + ';transition:none';
+    beep(k ? 180 : 120, .2);
+    if (G) { G.msg = t(k ? 'hitS' : 'hitT', { n: name(G.players[i]) }); render(); }
+    setTimeout(() => el.remove(), 1100);
+    if (!from && Math.random() < .45) setTimeout(() => throwAt(0, Math.random() < .5 ? 0 : 2, i), 1500);
+    else if (!from) botSay(i, L('Ким отди?!', 'Кто бросил?!'));
+  });
+  el.style.transform = 'rotate(540deg)';
+}
+const GIFTS = [['🌹', 100], ['🎂', 200], ['🎆', 300], ['💍', 500]];
+function giveGift(i, j) {
+  const g = GIFTS[j];
+  if (!G || !anchor(i)) return;
+  if (P.coins < g[1]) return toast(L('Фишка етмайди', 'Не хватает фишек'));
+  P.coins -= g[1]; inc('gifts'); save();
+  if (G.online) return onlSend({ t: 'gift', to: onlAbs(i), g: j });
+  const el = document.createElement('div');
+  el.className = 'fx gift'; el.textContent = g[0];
+  fly(el, 0, i, () => { el.remove(); if (G) { G.players[i].gift = ' ' + g[0]; render(); botSay(i, L('Раҳмат! ', 'Спасибо! ') + g[0], 300); } });
+}
+const pk = $('pick');
+pk.innerHTML = '<button data-k="0"></button><button data-k="2"></button>' + GIFTS.map((g, j) => '<button class="gf" data-g="' + j + '">' + g[0] + '<small>' + g[1] + '</small></button>').join('');
+[...pk.children].forEach(b => {
+  if (b.dataset.k) { b.style.cssText = spr('fx', 2, 2, +b.dataset.k); b.onclick = () => throwAt(pickAt, +b.dataset.k); }
+  else b.onclick = () => giveGift(pickAt, +b.dataset.g);
+});
+$('opps').onclick = e => {
+  const o = e.target.closest('.opp'); if (!o) return;
+  pickAt = +o.dataset.i;
+  const r = o.getBoundingClientRect();
+  pk.style.display = 'flex';
+  pk.style.left = Math.max(6, Math.min(innerWidth - 212, r.left + r.width / 2 - 102)) + 'px';
+  pk.style.top = (r.bottom + 6) + 'px';
+  e.stopPropagation();
+};
+
+/* ---------- shop / style ---------- */
+const SHOP = {
+  back: [['Қизил', 'Красная', 'hue-rotate(0deg)', 0], ['Кўк', 'Синяя', 'hue-rotate(215deg)', 1000], ['Яшил', 'Зелёная', 'hue-rotate(110deg)', 1500], ['Бинафша', 'Фиолетовая', 'hue-rotate(275deg)', 2500]],
+  felt: [['Яшил', 'Зелёное', 'none', 0], ['Кўк', 'Синее', 'hue-rotate(75deg)', 1000], ['Қизил', 'Красное', 'hue-rotate(215deg)', 2000], ['Бинафша', 'Фиолетовое', 'hue-rotate(140deg)', 3000]],
+  frame: [['Оддий', 'Обычная', 'none', 0], ['Тилла', 'Золотая', '0 0 0 3px #f5c542, 0 0 14px #f5c542', 800], ['Неон', 'Неон', '0 0 0 3px #38bdf8, 0 0 16px #38bdf8', 1500], ['Олов', 'Огонь', '0 0 0 3px #ef4444, 0 0 18px #f97316', 2500]]
+};
+function applyStyle() {
+  const st = document.documentElement.style;
+  st.setProperty('--bf', SHOP.back[P.eq.back][2]); st.setProperty('--ff', SHOP.felt[P.eq.felt][2]); st.setProperty('--fr', SHOP.frame[P.eq.frame][2]);
+}
+
+/* ---------- modal screens ---------- */
+function modal(title, html) { $('genT').textContent = title; $('genB').innerHTML = html; $('oGen').classList.add('show'); }
+$('genX').onclick = () => { $('oGen').classList.remove('show'); onlClose(); };
+const act = e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) ACT[b.dataset.a](b.dataset.v); };
+$('genB').onclick = act; $('home').onclick = act;
+const btn = (a, v, txt, off) => '<button class="btn sm" data-a="' + a + '" data-v="' + v + '"' + (off ? ' disabled' : '') + '>' + txt + '</button>';
+const BONUS = [100, 200, 300, 400, 500, 700, 1500];
+const STAGES = ['1/4', '1/2', L('Финал', 'Финал')];
+const TABLES = [[2, 100, 'n', 36], [4, 100, 'f', 36], [3, 500, 'n', 36], [6, 500, 'f', 52], [4, 1000, 'n', 52], [5, 1000, 'f', 36], [2, 5000, 'n', 36], [4, 5000, 'f', 52]];
+const TUT = [
+  [['9♥', '9♠', '5♠'], 'Масти ёки қиймати бир хил картани ташланг. Юриш бўлмаса — колодадан битта олинг.', 'Кладите карту той же масти или того же достоинства. Нет хода — возьмите одну из колоды.'],
+  [['K♠'], 'Пика қироли: кейинги ўйинчи 4 та карта олади ва юришни ўтказади.', 'Король пик: следующий игрок берёт 4 карты и пропускает ход.'],
+  [['6♦', '7♣'], '6 — кейинги ўйинчи 1 та, 7 — 2 та карта олади. Худди шундай карта билан ёпса, жарима кейингисига ўтади.', '6 — следующий берёт 1 карту, 7 — 2 карты. Если покрыть такой же, штраф переходит дальше.'],
+  [['Q♥'], 'Дамани исталган картага қўйиш мумкин — мастни ўзингиз танлайсиз.', 'Даму можно положить на любую карту — масть выбираете вы.'],
+  [['A♣', '8♠'], 'Туз — кейинги ўйинчи юришни ўтказади. 8 ни ўзингиз ёпишингиз шарт: карта топилгунча колодадан оласиз.', 'Туз — следующий пропускает ход. Восьмёрку нужно покрыть самому: берите из колоды, пока не найдёте карту.'],
+  [['A♥', 'Q♠', 'K♦', 'J♣'], 'Очколар: A — 11, Q — 20, K — 4, J — 2, қолганлари ўз қиймати. 108 дан ошган ютқазади.', 'Очки: A — 11, Q — 20, K — 4, J — 2, остальные по номиналу. Кто перебрал 108 — проиграл.']
+];
+let tf = 0;
+function go(n, stake, speed, deck) { cfg.n = n; cfg.stake = stake; cfg.speed = speed; cfg.deck = deck; TOUR = null; newGame(); }
+const ACT = {
+  setup() { $('setup').hidden = !$('setup').hidden; },
+  quick() { const st = [5000, 1000, 500, 100].find(v => v * 2 <= P.coins) || (P.coins >= 100 ? 100 : 0); go(2 + Math.floor(Math.random() * 4), st, 'f', 36); },
+  tables(v) {
+    if (v !== undefined) tf = +v;
+    modal(L('Столлар (ботлар билан)', 'Столы (с ботами)'),
+      [0, 100, 500, 1000, 5000].map(x => '<button class="chip' + (x === tf ? ' on' : '') + '" data-a="tables" data-v="' + x + '">' + (x || L('Ҳаммаси', 'Все')) + '</button>').join('') +
+      TABLES.map((r, i) => tf && r[1] !== tf ? '' : '<div class="li"><span>👥 ' + r[0] + ' · 🪙 ' + r[1] + ' · ' + (r[2] === 'f' ? '⚡' : '⏱') + ' · 🂠 ' + r[3] + '</span>' + btn('join', i, L('Ўтириш', 'Сесть'), r[1] > P.coins) + '</div>').join(''));
+  },
+  join(i) { const r = TABLES[i]; go(r[0], r[1], r[2], r[3]); },
+  tour() {
+    if (P.day.date !== today()) P.day = { date: today(), wins: 0, got: false };
+    modal(L('Турнирлар', 'Турниры'),
+      '<h3>' + L('Катта турнир', 'Большой турнир') + '</h3><div class="li"><span>' + L('3 босқич (1/4, 1/2, финал), 4 ўйинчи. Ҳар босқичда ғолиб бўлиш керак. Кириш 1000, совға 10000 🪙', '3 этапа (1/4, 1/2, финал), 4 игрока. Каждый этап нужно выиграть. Вход 1000, приз 10000 🪙') + '</span>' + btn('tourStart', 0, L('Қатнашиш', 'Участвовать'), P.coins < 1000) + '</div>' +
+      '<h3>' + L('Кун чемпиони', 'Чемпион дня') + '</h3><div class="li"><span>' + L('Бугун 5 та ўйин ютинг: ', 'Выиграйте сегодня 5 игр: ') + Math.min(P.day.wins, 5) + '/5</span>' + btn('dayClaim', 0, P.day.got ? '✓' : '+1000 🪙', P.day.got || P.day.wins < 5) + '</div>');
+  },
+  tourStart() { P.coins -= 1000; cfg.n = 4; cfg.speed = 'f'; cfg.deck = 36; TOUR = { stage: 0 }; newGame(); toast(L('Турнир: ', 'Турнир: ') + STAGES[0]); },
+  dayClaim() { P.day.got = true; P.coins += 1000; save(); ACT.tour(); },
+  tutor(v) {
+    const i = v === undefined ? 0 : +v, s = TUT[i];
+    modal('Устоз · ' + (i + 1) + '/' + TUT.length, '<div class="tc"></div><p>' + L(s[1], s[2]) + '</p><div style="text-align:center">' +
+      (i < TUT.length - 1 ? btn('tutor', i + 1, L('Кейингиси', 'Дальше') + ' →') : btn('practice', 0, L('Машқ ўйини', 'Тренировочная игра') + (P.tutor ? '' : ' · +300 🪙'))) + '</div>');
+    s[0].forEach(c => $('genB').firstChild.appendChild(cardEl({ r: c.slice(0, -1), s: c.slice(-1) })));
+  },
+  practice() { if (!P.tutor) { P.tutor = true; P.coins += 300; } go(2, 0, 'n', 36); },
+  shop() {
+    const sec = (k, title) => '<h3>' + title + '</h3>' + SHOP[k].map((it, i) => {
+      const own = P.own[k].includes(i), eq = P.eq[k] === i;
+      const sw = k === 'frame' ? '<i class="sw round" style="box-shadow:' + it[2] + '"></i>' : '<i class="sw" style="background-image:url(assets/' + (k === 'back' ? 'back' : 'table') + '.png);' + (k === 'felt' ? 'background-size:cover;' : '') + 'filter:' + it[2] + '"></i>';
+      return '<div class="li">' + sw + '<span style="flex:1">' + L(it[0], it[1]) + '</span>' + btn('buy', k + ':' + i, eq ? '✓' : own ? L('Танлаш', 'Выбрать') : it[3] + ' 🪙', eq || (!own && it[3] > P.coins)) + '</div>';
+    }).join('');
+    modal(L('Дўкон', 'Магазин') + ' · 🪙 ' + P.coins, sec('back', L('Карта рубашкаси', 'Рубашка карт')) + sec('felt', L('Стол мовути', 'Сукно стола')) + sec('frame', L('Аватар рамкаси', 'Рамка аватара')));
+  },
+  buy(v) {
+    const k = v.split(':')[0], i = +v.split(':')[1];
+    if (!P.own[k].includes(i)) { if (SHOP[k][i][3] > P.coins) return; P.coins -= SHOP[k][i][3]; P.own[k].push(i); }
+    P.eq[k] = i; applyStyle(); save(); ACT.shop();
+  },
+  bonus() {
+    const can = P.bonus.last !== today(), yest = today(new Date(Date.now() - 864e5));
+    const cur = can ? (P.bonus.last === yest ? P.bonus.day % 7 + 1 : 1) : P.bonus.day;
+    modal(L('7 кунлик совға', 'Подарок за 7 дней'), '<div class="days">' + BONUS.map((b, i) => '<div class="' + (i + 1 < cur || (!can && i + 1 === cur) ? 'got' : '') + (can && i + 1 === cur ? ' now' : '') + '">' + (i + 1) + '<br><b>' + b + '</b></div>').join('') + '</div><div style="text-align:center">' +
+      btn('bonusGet', cur, can ? L('Олиш', 'Забрать') + ' +' + BONUS[cur - 1] + ' 🪙' : L('Эртага келинг', 'Приходите завтра'), !can) + '</div>');
+  },
+  bonusGet(d) { if (P.bonus.last === today()) return; P.bonus = { last: today(), day: +d }; P.coins += BONUS[d - 1]; save(); ACT.bonus(); },
+  quests() {
+    const Q = q();
+    modal(L('Кунлик вазифалар', 'Ежедневные задания'), QUESTS.map(x => {
+      const pr = Math.min(Q.prog[x[0]] || 0, x[1]), got = Q.claimed[x[0]];
+      return '<div class="li' + (got ? ' done' : '') + '"><span>' + L(x[3], x[4]) + ' · ' + pr + '/' + x[1] + '</span>' + btn('questGet', x[0], got ? '✓' : '+' + x[2] + ' 🪙', got || pr < x[1]) + '</div>';
+    }).join(''));
+  },
+  questGet(id) { const Q = q(), x = QUESTS.find(a => a[0] === id); if (Q.claimed[id] || (Q.prog[id] || 0) < x[1]) return; Q.claimed[id] = 1; P.coins += x[2]; save(); ACT.quests(); },
+  ach() {
+    let got = 0, all = 0;
+    const rows = ACH.map(a => a[1].map(n => { all++; const ok = P.ach[a[0] + n]; if (ok) got++; return '<div class="li' + (ok ? ' done' : '') + '"><span>' + L(a[2], a[3]) + ': ' + n + '</span><span>' + (ok ? '✓' : Math.min(a[4](), n) + '/' + n) + '</span></div>'; }).join('')).join('');
+    modal(L('Ютуқлар', 'Достижения') + ' · ' + got + '/' + all, rows);
+  },
+  top() {
+    const d = new Date(), left = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - d.getDate();
+    const rows = [['Bahodir', 52000], ['Zarina', 38500], ['Otabek', 27000], ['Nigora', 16000], ['Rustam', 9000], ['Shahlo', 4200], ['Farrukh', 1500], ['Kamola', 400], [L('Сиз', 'Вы'), P.xp, 1]].sort((a, b) => b[1] - a[1]);
+    modal(L('Шараф тахтаси', 'Доска почёта'), '<p style="margin:0 0 8px;font-size:13px;opacity:.85">' + L('Мавсум ', 'Сезон ') + (d.getMonth() + 1) + '.' + d.getFullYear() + ' · ' + left + L(' кун қолди · рақиблар — ботлар', ' дн. осталось · соперники — боты') + '</p>' +
+      rows.map((r, i) => '<div class="li' + (r[2] ? ' done' : '') + '"><span>' + (i + 1) + '. ' + r[0] + '</span><span>' + r[1] + ' XP</span></div>').join(''));
+  }
+};
+function home() {
+  $('prof').innerHTML = '<i class="ava" style="' + spr('avatars', 3, 2, 5) + '"></i><div><b>' + L('Сиз', 'Вы') + '</b> · ' + rank() + '<br>' + L('Даража ', 'Уровень ') + level() + ' · ' + P.xp + ' XP · 🪙 ' + P.coins + '</div>';
+  const B = [['online', '🌐', L('Онлайн ўйин', 'Онлайн-игра')], ['quick', '⚡', L('Тез ўйин', 'Быстрая игра')], ['setup', '🃏', L('Стол яратиш', 'Создать стол')], ['tables', '📋', L('Столлар', 'Столы')], ['tour', '🏆', L('Турнирлар', 'Турниры')],
+    ['tutor', '🎓', 'Устоз'], ['shop', '🎨', L('Дўкон', 'Магазин')], ['bonus', '🎁', L('Кунлик совға', 'Подарок дня')], ['quests', '✅', L('Вазифалар', 'Задания')], ['ach', '🏅', L('Ютуқлар', 'Достижения')], ['top', '👑', L('Шараф тахтаси', 'Доска почёта')]];
+  $('home').innerHTML = B.map(b => '<button class="hb" data-a="' + b[0] + '"><span>' + b[1] + '</span>' + b[2] + '</button>').join('');
+}
+
+/* ---------- init ---------- */
+seg('sStake', 'stake', 1); seg('sSpeed', 'speed');
+applyStyle();
+document.querySelector('#sLang [data-v="' + (P.lang === 'ru' ? 'ru' : 'uz') + '"]').click();
+home();
+if (P.bonus.last !== today()) ACT.bonus();
+</script>
+<div id="inv"></div>
+<script>
+/* ================= online: accounts, rooms, friends, voice ================= */
+const ON = { ws: null, me: null, friends: [], req: [], rooms: [], room: null, you: 0, n: 1, show: false, view: '', rtc: {}, peers: [], mic: null, held: false };
+const ERRS = {
+  badLogin: ['Логин: 3–16 та лотин ҳарфи, рақам ёки _', 'Логин: 3–16 латинских букв, цифр или _'], badPass: ['Парол камида 4 белги', 'Пароль не короче 4 символов'],
+  taken: ['Бу логин банд', 'Этот логин занят'], badAuth: ['Логин ёки парол нотўғри', 'Неверный логин или пароль'], noRoom: ['Стол топилмади', 'Стол не найден'],
+  full: ['Стол тўла', 'Стол заполнен'], badRoomPass: ['Стол пароли нотўғри', 'Неверный пароль стола'], noUser: ['Бундай ўйинчи йўқ', 'Такого игрока нет'], reqSent: ['Сўров юборилди', 'Запрос отправлен'], tooMany: ['Жуда кўп уриниш, 10 дақиқадан сўнг қайта уриниб кўринг', 'Слишком много попыток, повторите через 10 минут']
+};
+function onlSend(o) { if (ON.ws && ON.ws.readyState === 1) ON.ws.send(JSON.stringify(o)); }
+const onlAbs = rel => (rel + ON.you) % ON.n;
+const onlRel = abs => (abs - ON.you + ON.n) % ON.n;
+function onlConnect() {
+  if (ON.ws && ON.ws.readyState < 2) return;
+  const url = location.protocol.indexOf('http') === 0 ? (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws' : 'ws://localhost:3000/ws';
+  let ws;
+  try { ws = ON.ws = new WebSocket(url); } catch (e) { return; }
+  ws.onopen = () => { let tok = null; try { tok = localStorage.getItem('akopTok'); } catch (e) {} if (tok) onlSend({ t: 'auth', token: tok }); else onlView(); };
+  ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } if (NET[m.t]) NET[m.t](m); };
+  ws.onclose = () => {
+    if (ON.ws !== ws) return;
+    const was = G && G.online;
+    ON.me = null; ON.room = null; rtcClose();
+    if (was) { G.online = false; goHome(); toast(L('Сервер билан алоқа узилди', 'Связь с сервером потеряна')); }
+    onlView();
+  };
+}
+function onlClose() {
+  if (!ON.show) return;
+  ON.show = false;
+  if (ON.room && !(G && G.online)) { onlSend({ t: 'leave' }); ON.room = null; rtcClose(); }
+}
+function onlLeave() { onlSend({ t: 'leave' }); ON.room = null; rtcClose(); }
+function onlAct(k) { G.lock = true; onlSend({ t: k }); render(); }
+function onlCard(c) {
+  const go = suit => { G.lock = true; onPlayed(c); onlSend({ t: 'play', r: c.r, s: c.s, suit }); render(); };
+  if (c.r !== 'Q' || G.players[0].hand.length < 2) return go();
+  $('suits').innerHTML = '';
+  SUITS.forEach(s => {
+    const b = document.createElement('button');
+    b.textContent = s; b.style.color = RED[s] ? 'var(--red)' : 'var(--ink)';
+    b.onclick = () => { $('oSuit').classList.remove('show'); go(s); };
+    $('suits').appendChild(b);
+  });
+  $('oSuit').classList.add('show');
+}
+
+/* ---------- screens ---------- */
+const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function onlView() {
+  if (!ON.show) return;
+  const open = ON.ws && ON.ws.readyState === 1;
+  const view = !open ? 'off' : !ON.me ? 'auth' : ON.room ? 'room' : 'lobby';
+  const a = document.activeElement;
+  if (view === ON.view && a && a.tagName === 'INPUT' && $('genB').contains(a)) return;   // do not wipe what is being typed
+  ON.view = view;
+  const title = L('Онлайн ўйин', 'Онлайн-игра');
+  if (view === 'off') return modal(title, '<p>' + (ON.ws && ON.ws.readyState === 0 ? L('Серверга уланяпти…', 'Подключение к серверу…') :
+    L('Серверга уланиб бўлмади. Серверни ишга туширинг (node server.js) ва ўйинни http://localhost:3000 орқали очинг.', 'Не удалось подключиться. Запустите сервер (node server.js) и откройте игру по адресу http://localhost:3000.')) + '</p>' + btn('online', '', L('Қайта уриниш', 'Повторить')));
+  if (view === 'auth') return modal(title, '<input class="inp" id="oLogin" placeholder="@login" maxlength="17" autocomplete="username"><input class="inp" id="oPass" type="password" placeholder="' + L('Парол', 'Пароль') + '" maxlength="64" autocomplete="current-password">' +
+    '<div style="display:flex;gap:8px;margin-top:8px">' + btn('onLogin', '', L('Кириш', 'Войти')) + btn('onReg', '', L('Рўйхатдан ўтиш', 'Регистрация')) + '</div>');
+  const friends = inRoom => '<h3>' + L('Дўстлар', 'Друзья') + '</h3>' +
+    ON.req.map(f => '<div class="li"><span>@' + esc(f) + ' ' + L('дўст бўлмоқчи', 'хочет дружить') + '</span>' + btn('onOk', esc(f), L('Қабул', 'Принять')) + '</div>').join('') +
+    (ON.friends.map(f => '<div class="li"><span><i class="dot' + (f.on ? ' on' : '') + '"></i>@' + esc(f.login) + '</span><span>' + (inRoom && f.on ? btn('onInvite', esc(f.login), L('Таклиф', 'Пригласить')) : '') + (inRoom ? '' : ' ' + btn('onDel', esc(f.login), '✕')) + '</span></div>').join('') || '<div class="li"><span style="opacity:.7">' + L('Ҳали дўстлар йўқ', 'Пока нет друзей') + '</span></div>') +
+    (inRoom ? '' : '<div style="display:flex;gap:8px;align-items:center"><input class="inp" id="oFriend" placeholder="@login" maxlength="17">' + btn('onAdd', '', '+') + '</div>');
+  if (view === 'room') {
+    const r = ON.room, host = r.host === ON.me;
+    return modal(L('Стол №', 'Стол №') + r.id + (r.lock ? ' 🔒' : ''), '<p style="margin:0 0 6px;font-size:13px;opacity:.85">👥 ' + r.seats.length + '/' + r.opts.n + ' · 🂠 ' + r.opts.deck + ' · ✋ ' + r.opts.hand + ' · ' + (r.opts.speed === 'f' ? '⚡ 12s' : '⏱ 30s') + '</p>' +
+      r.seats.map(x => '<div class="li"><span>' + (x.bot ? '🤖 ' : '') + esc(x.name) + (x.login === r.host ? ' 👑' : '') + '</span></div>').join('') +
+      '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' + (host ? btn('onStart', '', L('Бошлаш', 'Начать'), r.seats.length < 2) + btn('onBot', '', '+ 🤖', r.seats.length >= r.opts.n) : '<span style="font-size:13px;opacity:.8">' + L('Стол эгаси бошлашини кутинг', 'Ждём, пока хозяин начнёт') + '</span>') + '</div>' + friends(true));
+  }
+  modal(title + ' · @' + ON.me, '<h3>' + L('Очиқ столлар', 'Открытые столы') + '</h3>' +
+    (ON.rooms.map(r => '<div class="li"><span>' + (r.lock ? '🔒 ' : '') + '@' + esc(r.host) + ' · 👥 ' + r.have + '/' + r.n + ' · 🂠 ' + r.deck + ' · ' + (r.speed === 'f' ? '⚡' : '⏱') + '</span>' + btn('onJoin', r.id, L('Ўтириш', 'Сесть'), r.have >= r.n) + '</div>').join('') || '<div class="li"><span style="opacity:.7">' + L('Ҳозирча стол йўқ', 'Столов пока нет') + '</span></div>') +
+    '<h3>' + L('Стол яратиш', 'Создать стол') + '</h3><p style="margin:0;font-size:13px;opacity:.85">👥 ' + cfg.n + ' · 🂠 ' + cfg.deck + ' · ✋ ' + cfg.hand + ' · ' + (cfg.speed === 'f' ? '⚡ 12s' : '⏱ 30s') + L(' (менюдаги «Стол яратиш» созламалари)', ' (настройки из «Создать стол» в меню)') + '</p>' +
+    '<input class="inp" id="oRoomPass" placeholder="' + L('Стол пароли (ёпиқ стол учун)', 'Пароль стола (для закрытого)') + '" maxlength="32">' + btn('onCreate', '', L('Яратиш', 'Создать')) + friends(false) +
+    '<div style="margin-top:12px">' + btn('onOut', '', L('Аккаунтдан чиқиш', 'Выйти из аккаунта')) + '</div>');
+}
+const val = id => ($(id) ? $(id).value : '');
+Object.assign(ACT, {
+  online() { ON.show = true; ON.view = ''; onlConnect(); onlView(); if (ON.ws && ON.ws.readyState === 1 && ON.me) onlSend({ t: 'rooms' }); },
+  onLogin() { onlSend({ t: 'login', login: val('oLogin'), pass: val('oPass') }); },
+  onReg() { onlSend({ t: 'reg', login: val('oLogin'), pass: val('oPass') }); },
+  onOut() { try { localStorage.removeItem('akopTok'); } catch (e) {} ON.me = null; ON.ws.close(); },
+  onCreate() { onlSend({ t: 'create', opts: { n: cfg.n, deck: cfg.deck, hand: cfg.hand, speed: cfg.speed }, pass: val('oRoomPass') }); },
+  onJoin(id) { onlSend({ t: 'join', id: +id, pass: val('oRoomPass') }); },
+  onBot() { onlSend({ t: 'addbot' }); }, onStart() { onlSend({ t: 'start' }); },
+  onAdd() { onlSend({ t: 'friendAdd', login: val('oFriend') }); if ($('oFriend')) $('oFriend').value = ''; },
+  onOk(f) { onlSend({ t: 'friendOk', login: f }); }, onDel(f) { onlSend({ t: 'friendDel', login: f }); },
+  onInvite(f) { onlSend({ t: 'invite', login: f }); toast(L('Таклиф юборилди', 'Приглашение отправлено')); }
+});
+
+/* ---------- server messages ---------- */
+function fxEl(k) { const el = document.createElement('div'); el.className = 'fx'; el.style.cssText = spr('fx', 2, 2, k); return el; }
+const NET = {
+  me(m) { ON.me = m.login; ON.friends = m.friends; ON.req = m.req; if (m.token) try { localStorage.setItem('akopTok', m.token); } catch (e) {} ON.view = ''; onlView(); },
+  noauth() { try { localStorage.removeItem('akopTok'); } catch (e) {} onlView(); },
+  err(m) { toast(ERRS[m.m] ? L(ERRS[m.m][0], ERRS[m.m][1]) : m.m); },
+  info(m) { toast(ERRS[m.m] ? L(ERRS[m.m][0], ERRS[m.m][1]) : m.m); },
+  kick() { toast(L('Аккаунтга бошқа жойдан кирилди', 'В аккаунт вошли с другого устройства')); },
+  rooms(m) { ON.rooms = m.list; if (!ON.room) { ON.view = ''; } onlView(); },
+  room(m) {
+    ON.room = m; ON.you = m.you; ON.n = m.seats.length; ON.peers = m.seats.map(x => x.login);
+    if (m.state !== 'wait') return;
+    if (G && G.online) { G = null; $('oEnd').classList.remove('show'); $('game').style.display = 'none'; $('menu').style.display = 'flex'; home(); }
+    $('inv').style.display = 'none';
+    ON.show = true; ON.view = ''; onlView(); rtcSync();
+  },
+  state(v) {
+    ON.you = v.you; ON.n = v.players.length; ON.peers = v.players.map(p => p.login);
+    const mine = v.cur === 0 && !v.busy;
+    G = { online: true, secs: v.secs, round: v.round, stake: 0, cur: v.cur, lock: !mine, suit: v.suit, pile: [v.top], deck: new Array(v.deckN), pending: v.pending, pendRank: v.pendRank,
+      mustCover: v.mustCover, hasDrawn: v.hasDrawn, msg: v.msg.map(x => t(x[0], x[1])).join(' · '),
+      players: v.players.map((p, i) => ({ bot: i > 0, name: p.name, ava: p.ava, score: p.score, gift: p.gift, hand: i ? new Array(p.n).fill(0) : v.hand })) };
+    if (mine) {
+      if (G.pending) G.msg = t('mustTake', { k: G.pending, r: G.pendRank });
+      else if (G.mustCover) G.msg = t('cover');
+      else if (!v.hand.some(canPlay)) G.msg = t('noMove');
+    }
+    ON.show = false; $('oGen').classList.remove('show'); $('oSuit').classList.remove('show'); $('oEnd').classList.remove('show');
+    $('menu').style.display = 'none'; $('game').style.display = 'flex';
+    render(); rtcSync();
+  },
+  end(m) {
+    if (!G) return;
+    const meWin = m.winner === m.you, meChamp = m.champ === m.you;
+    $('endT').textContent = m.over ? t('gameEnd') + ' — ' + t('winner', { n: m.rows[m.champ].name }) : t('roundEnd') + ' — ' + m.rows[m.winner].name;
+    $('endTab').innerHTML = '<tr><th>' + t('cName') + '</th><th>' + t('cRound') + '</th><th>' + t('cTotal') + '</th></tr>' +
+      m.rows.map((r, i) => '<tr class="' + ((m.over ? i === m.champ : i === m.winner) ? 'win' : '') + '"><td>' + esc(r.name) + '</td><td>' + (r.add > 0 ? '+' : '') + r.add + '</td><td>' + r.score + (r.reset ? ' ' + t('reset') : '') + '</td></tr>').join('');
+    $('bNext').textContent = 'OK'; $('bNext').onclick = () => $('oEnd').classList.remove('show');
+    if (m.rows[m.you].reset) inc('resets');
+    G.lock = true;
+    afterRound(meWin ? G.players[0] : null, { r: m.lastR }, m.over, meChamp ? G.players[0] : null);
+    $('oEnd').classList.add('show');
+  },
+  chat(m) { say(onlRel(m.from), m.s); },
+  fx(m) {
+    if (!G) return;
+    const to = onlRel(m.to), el = fxEl(m.k);
+    fly(el, onlRel(m.from), to, (x, y) => {
+      el.style.cssText = spr('fx', 2, 2, m.k + 1) + 'left:' + x + ';top:' + y + ';transition:none'; beep(m.k ? 180 : 120, .2);
+      if (G) { G.msg = t(m.k ? 'hitS' : 'hitT', { n: G.players[to].name }); render(); }
+      setTimeout(() => el.remove(), 1100);
+    });
+    el.style.transform = 'rotate(540deg)';
+  },
+  gift(m) {
+    if (!G) return;
+    const to = onlRel(m.to), el = document.createElement('div');
+    el.className = 'fx gift'; el.textContent = m.g;
+    fly(el, onlRel(m.from), to, () => { el.remove(); if (G) { G.players[to].gift = ' ' + m.g; render(); } });
+  },
+  talk(m) { const rel = onlRel(m.from); if (rel && m.on) say(rel, '🎙️'); },
+  gone(m) { toast('@' + m.login + L(' чиқиб кетди — ўрнига бот ўйнайди', ' вышел — за него играет бот')); if (ON.rtc[m.login]) { ON.rtc[m.login].close(); delete ON.rtc[m.login]; } },
+  invite(m) {
+    const e = $('inv');
+    e.innerHTML = '@' + esc(m.from) + L(' сизни столга таклиф қилди', ' приглашает вас за стол') + '<br><button class="btn sm" style="margin-top:6px">' + L('Қўшилиш', 'Присоединиться') + '</button>';
+    e.querySelector('button').onclick = () => { e.style.display = 'none'; if (G && !G.online) goHome(); onlSend({ t: 'join', id: m.id }); };
+    e.style.display = 'block'; setTimeout(() => e.style.display = 'none', 20000);
+  },
+  rtc(m) { rtcSignal(m.from, m.data); }
+};
+
+/* ---------- voice chat: WebRTC audio mesh, push-to-talk on your own avatar ---------- */
+function rtcPeer(login, init) {
+  let pc = ON.rtc[login];
+  if (pc || !window.RTCPeerConnection) return pc;
+  pc = ON.rtc[login] = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+  pc.onicecandidate = e => { if (e.candidate) onlSend({ t: 'rtc', to: login, data: { ice: e.candidate } }); };
+  pc.ontrack = e => { const a = pc.audio = new Audio(); a.srcObject = e.streams[0] || new MediaStream([e.track]); a.play().catch(() => {}); };
+  if (init) {
+    pc.tx = pc.addTransceiver('audio', { direction: 'sendrecv' });
+    if (ON.mic) pc.tx.sender.replaceTrack(ON.mic);
+    pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => onlSend({ t: 'rtc', to: login, data: { sdp: pc.localDescription } })).catch(() => {});
+  }
+  return pc;
+}
+async function rtcSignal(from, d) {
+  if (!ON.peers.includes(from)) return;
+  const pc = rtcPeer(from, false);
+  if (!pc || !d) return;
+  try {
+    if (d.sdp) {
+      await pc.setRemoteDescription(d.sdp);
+      if (d.sdp.type === 'offer') {
+        pc.tx = pc.getTransceivers()[0];
+        if (pc.tx) { pc.tx.direction = 'sendrecv'; if (ON.mic) pc.tx.sender.replaceTrack(ON.mic); }
+        await pc.setLocalDescription(await pc.createAnswer());
+        onlSend({ t: 'rtc', to: from, data: { sdp: pc.localDescription } });
+      }
+    } else if (d.ice) await pc.addIceCandidate(d.ice);
+  } catch (e) {}
+}
+function rtcSync() {
+  const peers = ON.peers.filter(l => l && l !== ON.me);
+  Object.keys(ON.rtc).forEach(l => { if (!peers.includes(l)) { ON.rtc[l].close(); delete ON.rtc[l]; } });
+  peers.forEach(l => { if (!ON.rtc[l] && ON.me < l) rtcPeer(l, true); });   // the smaller login makes the offer
+}
+function rtcClose() { Object.keys(ON.rtc).forEach(l => { ON.rtc[l].close(); delete ON.rtc[l]; }); ON.peers = []; }
+async function talk(on) {
+  ON.held = on;
+  if (!G || !G.online) return;
+  if (on && !ON.mic) {
+    if (!navigator.mediaDevices) return toast(L('Овозли чат учун HTTPS ёки localhost керак', 'Для голосового чата нужен HTTPS или localhost'));
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+      ON.mic = st.getAudioTracks()[0]; ON.mic.enabled = false;
+      Object.values(ON.rtc).forEach(pc => { if (pc.tx) pc.tx.sender.replaceTrack(ON.mic); });
+    } catch (e) { return toast(L('Микрофонга рухсат берилмади', 'Нет доступа к микрофону')); }
+  }
+  if (!ON.mic) return;
+  const live = on && ON.held;
+  if (ON.mic.enabled !== live) { ON.mic.enabled = live; onlSend({ t: 'talk', on: live }); }
+  $('meAva').classList.toggle('talk', live);
+}
+$('meAva').addEventListener('pointerdown', e => { e.preventDefault(); talk(true); });
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('meAva').addEventListener(ev, () => { if (ON.held) talk(false); }));
+</script>
+</body>
+</html>
