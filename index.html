@@ -170,14 +170,76 @@
   #top span { white-space: nowrap; }
   @media (max-width: 520px) { #hand .card { margin-left: calc(var(--w) * -.34); } #top { padding: 6px 8px; font-size: 12px; } #top b { font-size: 14px; } .ico { width: 32px; height: 32px; margin-left: 4px; } }
   .inp { width: 100%; border: 0; border-radius: 10px; padding: 9px 10px; font: inherit; margin: 4px 0; }
+  /* ---------- windows and menu: one look ---------- */
+  .ovl { background: rgba(0,0,0,.66); }
+  .ovl .panel { background: linear-gradient(180deg, #123524, #0a1f15); border: 1px solid rgba(245,197,66,.35); box-shadow: 0 20px 50px rgba(0,0,0,.6); backdrop-filter: none; }
+  #menu .panel { background: none; border: 0; padding: 0; backdrop-filter: none; max-width: 460px; }
+  .mh { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .mh .logo { text-align: left; font-size: 34px; }
+  .mh .logo small { font-size: 13px; letter-spacing: 6px; margin-bottom: 0; opacity: .9; }
+  #sLang button { padding: 7px 11px; font-size: 13px; min-width: 0; background: rgba(6,22,14,.78); }
+  #sLang button.on { background: var(--gold); }
+  #menu .sub { text-align: left; margin: 4px 0 12px; font-size: 13px; opacity: .9; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+  #prof, .mt { background: rgba(6,22,14,.8); border: 1px solid rgba(255,255,255,.13); border-radius: 16px; color: #fff; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  #prof { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin: 0 0 10px; text-align: left; font-size: 14px; line-height: 1.3; }
+  #prof .ava { margin: 0; flex: 0 0 auto; }
+  .xpbar { display: block; height: 6px; border-radius: 4px; background: rgba(255,255,255,.16); overflow: hidden; margin-top: 6px; }
+  .xpbar i { display: block; height: 100%; background: var(--gold); border-radius: 4px; }
+  .coin { flex: 0 0 auto; background: rgba(0,0,0,.35); border: 1px solid rgba(245,197,66,.5); color: var(--gold); font-weight: 800; border-radius: 999px; padding: 6px 12px; font-size: 14px; white-space: nowrap; }
+  #home { display: block; }
+  body #menu { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+  .mhero { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 16px 14px; border-radius: 18px; background: linear-gradient(135deg, #f8d35e, #e0a416); color: #2a1d00; box-shadow: 0 5px 0 #8a6400, 0 12px 24px rgba(0,0,0,.35); }
+  .mhero .ol-ic { background: rgba(0,0,0,.14); flex-basis: 48px; height: 48px; font-size: 26px; }
+  .mhero > span:nth-child(2) { flex: 1; min-width: 0; }
+  .mhero b { display: block; font-size: 19px; }
+  .mhero small { display: block; font-size: 13px; opacity: .85; line-height: 1.3; }
+  .mhero::after { content: '›'; font-size: 30px; font-weight: 800; line-height: 1; }
+  .mhero:active { transform: translateY(3px); box-shadow: 0 2px 0 #8a6400; }
+  .msec { margin: 18px 4px 8px; font-size: 12.5px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: rgba(255,255,255,.85); text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+  .mgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mgrid.c3 { grid-template-columns: repeat(3, 1fr); }
+  .mt { position: relative; min-width: 0; text-align: left; padding: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .mt .ol-ic { flex: 0 0 40px; width: 40px; }
+  .mt b { display: block; font-size: 14.5px; line-height: 1.2; }
+  .mt small { display: block; font-size: 12px; opacity: .72; line-height: 1.25; margin-top: 2px; }
+  .mgrid.c3 .mt { align-items: center; text-align: center; padding: 12px 4px; }
+  .mgrid.c3 .mt b { font-size: 12.5px; }
+  .mt.mrow { flex-direction: row; align-items: center; width: 100%; margin-top: 8px; }
+  .mt:active, #prof:active { transform: scale(.98); }
+  .mt .bdg { position: absolute; top: 8px; right: 8px; width: 11px; height: 11px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 2px #0a1f15; }
+  #oGen .mt { background: rgba(255,255,255,.055); border-color: rgba(255,255,255,.1); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .stat { background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 10px 4px; text-align: center; min-width: 0; }
+  .stat b { display: block; font-size: 20px; color: var(--gold); }
+  .stat small { display: block; font-size: 11.5px; opacity: .75; line-height: 1.2; }
+  .ol-tt.wrap b { white-space: normal; font-size: 14.5px; line-height: 1.25; }
+  .ol-h:last-child { margin-bottom: 0; }
+  .ol-h + .ol-li, .ol-card > .ol-li:first-child, .ol-chips + .ol-li { border-top: 0; }
+  .ol-li.me { background: rgba(245,197,66,.16); border-radius: 12px; padding: 8px; border-top-color: transparent; }
+  .ol-li.me + .ol-li { border-top-color: transparent; }
+  .ol-ic.rk { flex-basis: 34px; height: 34px; font-size: 15px; font-weight: 800; }
+  .ol-li > b.xp { font-size: 14px; white-space: nowrap; color: var(--gold); }
+  .ol-chip.got { background: var(--gold); color: #2a1d00; font-weight: 700; }
+  .ol-chips.tiers { flex: 0 0 auto; flex-wrap: nowrap; gap: 4px; }
+  .ol-chips.tiers .ol-chip { padding: 4px 7px; font-size: 12px; }
+  .ol-text { margin: 0 0 4px; font-size: 15px; line-height: 1.45; text-align: center; }
+  .dots { display: flex; justify-content: center; gap: 6px; margin: 12px 0 0; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.25); }
+  .dots i.on { width: 20px; border-radius: 4px; background: var(--gold); }
+  #oGen .days { margin: 0; }
+  #oGen .days div { background: rgba(0,0,0,.3); border-radius: 10px; padding: 8px 2px; font-size: 11px; }
+  #oGen .days b { display: block; font-size: 12.5px; color: var(--gold); }
+  #oGen .days div.got { background: rgba(0,0,0,.18); opacity: .6; }
+  #oGen .days div.now { background: rgba(245,197,66,.25); outline: 2px solid var(--gold); }
+  #oGen .chip { margin: 0; border-radius: 999px; padding: 7px 14px; font-size: 13.5px; }
+  #suits button { border-radius: 16px; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
   /* ---------- online window ---------- */
-  #oGen.onl .panel { position: relative; display: flex; flex-direction: column; padding: 0; overflow: hidden; max-width: 460px; max-height: 92vh; max-height: 92dvh; background: linear-gradient(180deg, #123524, #0a1f15); border: 1px solid rgba(245,197,66,.35); box-shadow: 0 20px 50px rgba(0,0,0,.6); backdrop-filter: none; }
-  #oGen.onl #genT { margin: 0; padding: 16px 60px 12px 18px; text-align: left; font-size: 20px; border-bottom: 1px solid rgba(255,255,255,.08); }
-  #oGen.onl #genB { overflow: auto; padding: 2px 12px 16px; -webkit-overflow-scrolling: touch; }
-  #oGen.onl #genX { position: absolute; top: 10px; right: 10px; width: 38px !important; height: 38px; margin: 0 !important; padding: 0; border-radius: 50%; font-size: 16px; }
-  #oGen.onl .inp { background: rgba(0,0,0,.35); color: #fff; border: 1.5px solid rgba(255,255,255,.18); border-radius: 12px; padding: 12px; }
-  #oGen.onl .inp:focus { outline: none; border-color: var(--gold); }
-  #oGen.onl .inp::placeholder { color: rgba(255,255,255,.45); }
+  #oGen .panel { position: relative; display: flex; flex-direction: column; padding: 0; overflow: hidden; max-width: 460px; max-height: 92vh; max-height: 92dvh; background: linear-gradient(180deg, #123524, #0a1f15); border: 1px solid rgba(245,197,66,.35); box-shadow: 0 20px 50px rgba(0,0,0,.6); backdrop-filter: none; }
+  #oGen #genT { margin: 0; padding: 16px 60px 12px 18px; text-align: left; font-size: 20px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  #oGen #genB { overflow: auto; padding: 2px 12px 16px; -webkit-overflow-scrolling: touch; }
+  #oGen #genX { position: absolute; top: 10px; right: 10px; width: 38px !important; height: 38px; margin: 0 !important; padding: 0; border-radius: 50%; font-size: 16px; }
+  #oGen .inp { background: rgba(0,0,0,.35); color: #fff; border: 1.5px solid rgba(255,255,255,.18); border-radius: 12px; padding: 12px; }
+  #oGen .inp:focus { outline: none; border-color: var(--gold); }
+  #oGen .inp::placeholder { color: rgba(255,255,255,.45); }
   .btn.ghost.sm, .btn.sm.ghost { background: rgba(255,255,255,.12); color: #fff; }
   .ol-card { background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 14px; margin-top: 10px; }
   .ol-card.hero { background: linear-gradient(160deg, rgba(245,197,66,.2), rgba(245,197,66,.05)); border-color: rgba(245,197,66,.45); }
@@ -310,10 +372,9 @@
 <div id="menu">
   <nav id="nav"></nav>
   <div class="panel">
-    <h1 class="logo"><small>♠ ♥ ♣ ♦</small>Akopchila</h1>
+    <div class="mh"><h1 class="logo"><small>♠ ♥ ♣ ♦</small>Akopchila</h1><div class="seg" id="sLang"><button data-v="uz">Ўзб</button><button data-v="ru">Рус</button></div></div>
     <p class="sub" data-t="sub"></p>
-    <div class="row"><span data-t="lang"></span><div class="seg" id="sLang"><button data-v="uz">Ўзб</button><button data-v="ru">Рус</button></div></div>
-    <div id="prof"></div>
+    <button id="prof" data-a="profile"></button>
     <div id="home"></div>
     <div id="setup" hidden>
     <div class="row"><span data-t="players"></span><div class="seg" id="sPl"><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button></div></div>
@@ -323,7 +384,6 @@
     <div class="row"><span>⏱</span><div class="seg" id="sSpeed"><button data-v="n">30s</button><button data-v="f">⚡ 12s</button></div></div>
     <button class="btn" id="bStart" data-t="start"></button>
     </div>
-    <details><summary data-t="rulesT"></summary><ul id="rules"></ul></details>
   </div>
 </div>
 
@@ -439,7 +499,6 @@ function seg(id, key, num) {
 function applyLang() {
   document.documentElement.lang = cfg.lang;
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t));
-  $('rules').innerHTML = T[cfg.lang].rules.map(r => '<li>' + r + '</li>').join('');
   if (G) render();
   if (window.save) save();
 }
@@ -961,7 +1020,14 @@ function applyStyle() {
 function modal(title, html) { $('oGen').classList.remove('onl'); $('genT').textContent = title; $('genB').innerHTML = html; $('oGen').classList.add('show'); }
 $('genX').onclick = () => { $('oGen').classList.remove('show'); onlClose(); };
 const act = e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) ACT[b.dataset.a](b.dataset.v); };
-$('genB').onclick = act; $('home').onclick = act; $('nav').onclick = act;
+$('genB').onclick = act; $('home').onclick = act; $('nav').onclick = act; $('prof').onclick = act;
+const uiB = (a, v, txt, cls, off) => '<button class="btn ' + (cls || 'sm') + '" data-a="' + a + '" data-v="' + v + '"' + (off ? ' disabled' : '') + '>' + txt + '</button>';
+const uiHead = (ic, ttl, sub, extra) => '<div class="ol-h"><span class="ol-ic">' + ic + '</span><div class="ol-tt"><b>' + ttl + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + (extra || '') + '</div>';
+const uiCard = (html, cls) => '<div class="ol-card' + (cls ? ' ' + cls : '') + '">' + html + '</div>';
+const uiBar = pct => '<span class="xpbar"><i style="width:' + Math.max(0, Math.min(100, Math.round(pct))) + '%"></i></span>';
+const uiTile = (a, ic, ttl, sub, dot) => '<button class="mt" data-a="' + a + '"><span class="ol-ic">' + ic + '</span><span><b>' + ttl + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (dot ? '<i class="bdg"></i>' : '') + '</button>';
+const myName = () => (typeof ON !== 'undefined' && ON.me ? '@' + esc(ON.me) : L('Сиз', 'Вы'));
+const achCount = () => { let got = 0, all = 0; ACH.forEach(a => a[1].forEach(n => { all++; if (P.ach[a[0] + n]) got++; })); return got + '/' + all; };
 const btn = (a, v, txt, off) => '<button class="btn sm" data-a="' + a + '" data-v="' + v + '"' + (off ? ' disabled' : '') + '>' + txt + '</button>';
 const BONUS = [100, 200, 300, 400, 500, 700, 1500];
 const STAGES = ['1/4', '1/2', L('Финал', 'Финал')];
@@ -979,45 +1045,70 @@ function go(n, stake, speed, deck) { cfg.n = n; cfg.stake = stake; cfg.speed = s
 const ACT = {
   navHome() { $('oGen').classList.remove('show'); onlClose(); $('menu').scrollTo({ top: 0, behavior: 'smooth' }); },
   profile() {
-    const l = level(), base = (l - 1) * (l - 1) * 100, need = l * l * 100 - base, pct = Math.round((P.xp - base) / need * 100);
-    const row = (a, b) => '<div class="li"><span>' + a + '</span><b>' + b + '</b></div>';
-    modal(L('Профил', 'Профиль'), '<div style="display:flex;gap:12px;align-items:center;margin-bottom:8px"><i class="ava" style="' + spr('avatars', 3, 2, 5) + '"></i><div><b>' + (typeof ON !== 'undefined' && ON.me ? '@' + ON.me : L('Сиз', 'Вы')) + '</b> · ' + rank() + '<br>' + L('Даража ', 'Уровень ') + l + ' · 🪙 ' + P.coins + '</div></div>' +
-      '<div style="height:10px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden"><div style="height:100%;width:' + pct + '%;background:var(--gold)"></div></div><p style="margin:4px 0 8px;font-size:12px;opacity:.8">' + P.xp + ' / ' + l * l * 100 + ' XP</p>' +
-      row(L('Ўйинлар', 'Игр сыграно'), S('games')) + row(L('Ютилган ўйинлар', 'Игр выиграно'), S('gwins')) + row(L('Ютилган раундлар', 'Раундов выиграно'), S('rwins')) + row(L('Ташланган карталар', 'Сыграно карт'), S('cards')) + row(L('Турнир ғалабалари', 'Побед в турнирах'), S('tour')) +
-      '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">' + btn('ach', '', '🏅 ' + L('Ютуқлар', 'Достижения')) + btn('shop', '', '🎨 ' + L('Дўкон', 'Магазин')) + btn('quests', '', '✅ ' + L('Вазифалар', 'Задания')) + '</div>');
+    const l = level(), base = (l - 1) * (l - 1) * 100, pct = (P.xp - base) / (l * l * 100 - base) * 100;
+    const stat = (n, lbl) => '<div class="stat"><b>' + n + '</b><small>' + lbl + '</small></div>';
+    modal(L('Профил', 'Профиль'),
+      uiCard('<div class="ol-h"><i class="ava" style="' + spr('avatars', 3, 2, 5) + ';margin:0;flex:0 0 auto;border-radius:50%;box-shadow:var(--fr,none)"></i><div class="ol-tt"><b>' + myName() + '</b><small>' + rank() + ' · ' + L('Даража ', 'Уровень ') + l + '</small>' + uiBar(pct) + '<small style="margin-top:4px">' + P.xp + ' / ' + l * l * 100 + ' XP</small></div><span class="coin">🪙 ' + P.coins + '</span></div>', 'hero') +
+      '<div class="mgrid c3" style="margin-top:10px">' + stat(S('games'), L('Ўйинлар', 'Игр')) + stat(S('gwins'), L('Ғалабалар', 'Побед')) + stat(S('rwins'), L('Ютилган раунд', 'Раундов выиграно')) +
+      stat(S('cards'), L('Ташланган карта', 'Сыграно карт')) + stat(S('tour'), L('Турнир ғалабаси', 'Побед в турнирах')) + stat(achCount(), L('Ютуқлар', 'Достижения')) + '</div>' +
+      '<div class="mgrid c3" style="margin-top:8px">' + uiTile('ach', '🏅', L('Ютуқлар', 'Достижения')) + uiTile('shop', '🎨', L('Дўкон', 'Магазин')) + uiTile('quests', '✅', L('Вазифалар', 'Задания')) + '</div>');
   },
-  setup() { $('setup').hidden = !$('setup').hidden; },
+  setup() {
+    const sb = (k, v, txt, off) => '<button data-a="setOpt" data-v="' + k + ':' + v + '"' + (String(cfg[k]) === String(v) ? ' class="on"' : '') + (off ? ' disabled style="opacity:.4"' : '') + '>' + (txt || v) + '</button>';
+    const opt = (lbl, k, vals) => '<div class="ol-opt"><span>' + lbl + '</span><div class="seg">' + vals.map(v => Array.isArray(v) ? sb(k, v[0], v[1], v[2]) : sb(k, v)).join('') + '</div></div>';
+    modal(L('Стол яратиш', 'Создать стол'), uiCard(uiHead('🃏', L('Ботлар билан ўйин', 'Игра с ботами'), L('Қоидаларни танланг ва ўйинни бошланг.', 'Выберите правила и начните игру.')) +
+      opt(t('players'), 'n', [2, 3, 4, 5, 6]) + opt(t('deck'), 'deck', [[36, '36' + L(' карта', ' карт')], [72, '72' + L(' карта', ' карты')]]) + opt(t('hand'), 'hand', [4, 5, 6]) +
+      opt(L('Тикиш', 'Ставка') + ' · ' + L('сизда 🪙 ', 'у вас 🪙 ') + P.coins, 'stake', [[0, '0'], [100, '100', P.coins < 100], [500, '500', P.coins < 500], [1000, '1K', P.coins < 1000], [5000, '5K', P.coins < 5000]]) +
+      opt(L('Юриш вақти', 'Время на ход'), 'speed', [['n', '⏱ 30' + L(' сония', ' сек')], ['f', '⚡ 12' + L(' сония', ' сек')]]) +
+      uiB('startGame', '', '▶ ' + t('start'), 'ol-big'), 'hero'));
+  },
+  setOpt(v) { const i = v.indexOf(':'), k = v.slice(0, i), x = v.slice(i + 1); cfg[k] = k === 'speed' ? x : +x; segSync(); ACT.setup(); },
+  startGame() { TOUR = null; newGame(); },
+  rules() {
+    modal(t('rulesT'), uiCard(T[cfg.lang].rules.map((r, i) => '<div class="ol-li"><span class="ol-ic rk">' + (i + 1) + '</span><div class="ol-tt wrap"><small style="font-size:14px;opacity:1;line-height:1.4">' + r + '</small></div></div>').join('')) +
+      uiB('tutor', 0, '🎓 ' + L('Устоз — мисоллар билан', 'Учитель — с примерами'), 'ol-big ghost'));
+  },
   quick() { const st = [5000, 1000, 500, 100].find(v => v * 2 <= P.coins) || (P.coins >= 100 ? 100 : 0); go(2 + Math.floor(Math.random() * 4), st, 'f', 36); },
   tables(v) {
     if (v !== undefined) tf = +v;
-    modal(L('Столлар (ботлар билан)', 'Столы (с ботами)'),
-      [0, 100, 500, 1000, 5000].map(x => '<button class="chip' + (x === tf ? ' on' : '') + '" data-a="tables" data-v="' + x + '">' + (x || L('Ҳаммаси', 'Все')) + '</button>').join('') +
-      TABLES.map((r, i) => tf && r[1] !== tf ? '' : '<div class="li"><span>👥 ' + r[0] + ' · 🪙 ' + r[1] + ' · ' + (r[2] === 'f' ? '⚡' : '⏱') + ' · 🂠 ' + r[3] + '</span>' + btn('join', i, L('Ўтириш', 'Сесть'), r[1] > P.coins) + '</div>').join(''));
+    modal(L('Столлар', 'Столы') + ' · 🪙 ' + P.coins,
+      uiCard(uiHead('📋', L('Ботлар билан столлар', 'Столы с ботами'), L('Тикишни танланг: ғолиб банкни олади.', 'Выберите ставку: победитель забирает банк.')) +
+      '<div class="ol-chips" style="margin-bottom:6px">' + [0, 100, 500, 1000, 5000].map(x => '<button class="chip' + (x === tf ? ' on' : '') + '" data-a="tables" data-v="' + x + '">' + (x ? '🪙 ' + x : L('Ҳаммаси', 'Все')) + '</button>').join('') + '</div>' +
+      TABLES.map((r, i) => tf && r[1] !== tf ? '' : '<div class="ol-li"><span class="ol-ic">' + (r[2] === 'f' ? '⚡' : '⏱') + '</span><div class="ol-tt"><b>🪙 ' + r[1] + L(' тикиш', ' ставка') + '</b><small>👥 ' + r[0] + L(' ўйинчи', ' игр.') + ' · 🂠 ' + r[3] + L(' карта', ' карт') + ' · ' + (r[2] === 'f' ? '12' : '30') + L(' сония', ' сек') + '</small></div>' +
+        uiB('join', i, r[1] > P.coins ? L('Фишка кам', 'Мало фишек') : L('Ўтириш', 'Сесть'), 'sm', r[1] > P.coins) + '</div>').join('')));
   },
   join(i) { const r = TABLES[i]; go(r[0], r[1], r[2], r[3]); },
   tour() {
     if (P.day.date !== today()) P.day = { date: today(), wins: 0, got: false };
+    const w = Math.min(P.day.wins, 5);
     modal(L('Турнирлар', 'Турниры'),
-      '<h3>' + L('Катта турнир', 'Большой турнир') + '</h3><div class="li"><span>' + L('3 босқич (1/4, 1/2, финал), 4 ўйинчи. Ҳар босқичда ғолиб бўлиш керак. Кириш 1000, совға 10000 🪙', '3 этапа (1/4, 1/2, финал), 4 игрока. Каждый этап нужно выиграть. Вход 1000, приз 10000 🪙') + '</span>' + btn('tourStart', 0, L('Қатнашиш', 'Участвовать'), P.coins < 1000) + '</div>' +
-      '<h3>' + L('Дўстлар турнири', 'Турнир друзей') + '</h3><div class="li"><span>' + L('Ўз турнирингизни очинг ёки дўстингиз берган код билан киринг. 3 ўйин, ғолибга 1000 🪙', 'Откройте свой турнир или войдите по коду друга. 3 игры, победителю 1000 🪙') + '</span>' + btn('online', 0, L('Очиш / Кириш', 'Открыть / Войти')) + '</div>' +
-      '<h3>' + L('Кун чемпиони', 'Чемпион дня') + '</h3><div class="li"><span>' + L('Бугун 5 та ўйин ютинг: ', 'Выиграйте сегодня 5 игр: ') + Math.min(P.day.wins, 5) + '/5</span>' + btn('dayClaim', 0, P.day.got ? '✓' : '+1000 🪙', P.day.got || P.day.wins < 5) + '</div>');
+      uiCard(uiHead('🏆', L('Катта турнир', 'Большой турнир'), L('3 босқич: 1/4, 1/2 ва финал. 4 ўйинчи, ҳар босқичда ғолиб бўлиш керак.', '3 этапа: 1/4, 1/2 и финал. 4 игрока, каждый этап нужно выиграть.')) +
+        '<div class="ol-chips"><span class="ol-chip">' + L('Кириш: 🪙 1000', 'Вход: 🪙 1000') + '</span><span class="ol-chip">' + L('Совға: 🪙 10 000', 'Приз: 🪙 10 000') + '</span></div>' +
+        uiB('tourStart', 0, P.coins < 1000 ? L('Фишка етмайди', 'Не хватает фишек') : L('Қатнашиш', 'Участвовать'), 'ol-big', P.coins < 1000), 'hero') +
+      uiCard(uiHead('👥', L('Дўстлар турнири', 'Турнир друзей'), L('Ўз турнирингизни очинг ёки дўстингиз берган код билан киринг. 3 ўйин, ғолибга 🪙 1000.', 'Откройте свой турнир или войдите по коду друга. 3 игры, победителю 🪙 1000.')) +
+        uiB('online', 0, L('Очиш ёки кириш', 'Открыть или войти'), 'ol-big ghost')) +
+      uiCard(uiHead('☀️', L('Кун чемпиони', 'Чемпион дня'), L('Бугун 5 та ўйин ютинг ва совға олинг.', 'Выиграйте сегодня 5 игр и заберите приз.')) + uiBar(w / 5 * 100) + '<p class="ol-hint" style="margin-top:4px">' + w + ' / 5</p>' +
+        uiB('dayClaim', 0, P.day.got ? '✓ ' + L('Олинди', 'Получено') : '+1000 🪙', 'ol-big', P.day.got || P.day.wins < 5)));
   },
   tourStart() { P.coins -= 1000; cfg.n = 4; cfg.speed = 'f'; cfg.deck = 36; TOUR = { stage: 0 }; newGame(); toast(L('Турнир: ', 'Турнир: ') + STAGES[0]); },
   dayClaim() { P.day.got = true; P.coins += 1000; save(); ACT.tour(); },
   tutor(v) {
-    const i = v === undefined ? 0 : +v, s = TUT[i];
-    modal('Устоз · ' + (i + 1) + '/' + TUT.length, '<div class="tc"></div><p>' + L(s[1], s[2]) + '</p><div style="text-align:center">' +
-      (i < TUT.length - 1 ? btn('tutor', i + 1, L('Кейингиси', 'Дальше') + ' →') : btn('practice', 0, L('Машқ ўйини', 'Тренировочная игра') + (P.tutor ? '' : ' · +300 🪙'))) + '</div>');
-    s[0].forEach(c => $('genB').firstChild.appendChild(cardEl({ r: c.slice(0, -1), s: c.slice(-1) })));
+    const i = v === undefined ? 0 : +v, s = TUT[i], last = i === TUT.length - 1;
+    modal('Устоз · ' + (i + 1) + '/' + TUT.length, uiCard('<div class="tc"></div><p class="ol-text">' + L(s[1], s[2]) + '</p>', 'hero') +
+      '<div class="dots">' + TUT.map((x, k) => '<i' + (k === i ? ' class="on"' : '') + '></i>').join('') + '</div>' +
+      '<div class="ol-row" style="margin-top:12px">' + (i ? uiB('tutor', i - 1, '←', 'ghost') : '') +
+      (last ? uiB('practice', 0, '▶ ' + L('Машқ ўйини', 'Тренировочная игра') + (P.tutor ? '' : ' · +300 🪙'), '') : uiB('tutor', i + 1, L('Кейингиси', 'Дальше') + ' →', '')) + '</div>');
+    s[0].forEach(c => $('genB').querySelector('.tc').appendChild(cardEl({ r: c.slice(0, -1), s: c.slice(-1) })));
   },
   practice() { if (!P.tutor) { P.tutor = true; P.coins += 300; } go(2, 0, 'n', 36); },
   shop() {
-    const sec = (k, title) => '<h3>' + title + '</h3>' + SHOP[k].map((it, i) => {
+    const sec = (k, ic, title) => uiCard(uiHead(ic, title, '') + SHOP[k].map((it, i) => {
       const own = P.own[k].includes(i), eq = P.eq[k] === i;
       const sw = k === 'frame' ? '<i class="sw round" style="box-shadow:' + it[2] + '"></i>' : '<i class="sw" style="background-image:url(assets/' + (k === 'back' ? 'back' : 'table') + '.png);' + (k === 'felt' ? 'background-size:cover;' : '') + 'filter:' + it[2] + '"></i>';
-      return '<div class="li">' + sw + '<span style="flex:1">' + L(it[0], it[1]) + '</span>' + btn('buy', k + ':' + i, eq ? '✓' : own ? L('Танлаш', 'Выбрать') : it[3] + ' 🪙', eq || (!own && it[3] > P.coins)) + '</div>';
-    }).join('');
-    modal(L('Дўкон', 'Магазин') + ' · 🪙 ' + P.coins, sec('back', L('Карта рубашкаси', 'Рубашка карт')) + sec('felt', L('Стол мовути', 'Сукно стола')) + sec('frame', L('Аватар рамкаси', 'Рамка аватара')));
+      return '<div class="ol-li">' + sw + '<div class="ol-tt"><b>' + L(it[0], it[1]) + '</b><small>' + (eq ? L('Танланган', 'Выбрано') : own ? L('Сотиб олинган', 'Куплено') : '🪙 ' + it[3]) + '</small></div>' +
+        uiB('buy', k + ':' + i, eq ? '✓' : own ? L('Танлаш', 'Выбрать') : it[3] > P.coins ? L('Фишка кам', 'Мало фишек') : L('Сотиб олиш', 'Купить'), eq || own ? 'sm ghost' : 'sm', eq || (!own && it[3] > P.coins)) + '</div>';
+    }).join(''));
+    modal(L('Дўкон', 'Магазин') + ' · 🪙 ' + P.coins, sec('back', '🂠', L('Карта рубашкаси', 'Рубашка карт')) + sec('felt', '🟩', L('Стол мовути', 'Сукно стола')) + sec('frame', '🖼️', L('Аватар рамкаси', 'Рамка аватара')));
   },
   buy(v) {
     const k = v.split(':')[0], i = +v.split(':')[1];
@@ -1027,37 +1118,50 @@ const ACT = {
   bonus() {
     const can = P.bonus.last !== today(), yest = today(new Date(Date.now() - 864e5));
     const cur = can ? (P.bonus.last === yest ? P.bonus.day % 7 + 1 : 1) : P.bonus.day;
-    modal(L('7 кунлик совға', 'Подарок за 7 дней'), '<div class="days">' + BONUS.map((b, i) => '<div class="' + (i + 1 < cur || (!can && i + 1 === cur) ? 'got' : '') + (can && i + 1 === cur ? ' now' : '') + '">' + (i + 1) + '<br><b>' + b + '</b></div>').join('') + '</div><div style="text-align:center">' +
-      btn('bonusGet', cur, can ? L('Олиш', 'Забрать') + ' +' + BONUS[cur - 1] + ' 🪙' : L('Эртага келинг', 'Приходите завтра'), !can) + '</div>');
+    modal(L('7 кунлик совға', 'Подарок за 7 дней'), uiCard(uiHead('🎁', L('Ҳар куни киринг', 'Заходите каждый день'), L('Кетма-кет 7 кун — совға ошиб боради. Бир кун ўтказиб юборсангиз, 1-кундан бошланади.', '7 дней подряд — подарок растёт. Пропустите день — начнёте с первого.')) +
+      '<div class="days">' + BONUS.map((b, i) => '<div class="' + (i + 1 < cur || (!can && i + 1 === cur) ? 'got' : '') + (can && i + 1 === cur ? ' now' : '') + '">' + (i + 1 < cur || (!can && i + 1 === cur) ? '✓' : i + 1) + '<b>' + b + '</b></div>').join('') + '</div>' +
+      uiB('bonusGet', cur, can ? L('Олиш', 'Забрать') + ' · +' + BONUS[cur - 1] + ' 🪙' : L('Эртага келинг', 'Приходите завтра'), 'ol-big', !can), 'hero'));
   },
   bonusGet(d) { if (P.bonus.last === today()) return; P.bonus = { last: today(), day: +d }; P.coins += BONUS[d - 1]; save(); ACT.bonus(); },
   quests() {
     const Q = q();
-    modal(L('Кунлик вазифалар', 'Ежедневные задания'), QUESTS.map(x => {
+    modal(L('Кунлик вазифалар', 'Ежедневные задания'), uiCard(uiHead('✅', L('Бугунги вазифалар', 'Задания на сегодня'), L('Бажаринг ва фишка олинг. Эртага янгиланади.', 'Выполняйте и получайте фишки. Завтра обновятся.')) + QUESTS.map(x => {
       const pr = Math.min(Q.prog[x[0]] || 0, x[1]), got = Q.claimed[x[0]];
-      return '<div class="li' + (got ? ' done' : '') + '"><span>' + L(x[3], x[4]) + ' · ' + pr + '/' + x[1] + '</span>' + btn('questGet', x[0], got ? '✓' : '+' + x[2] + ' 🪙', got || pr < x[1]) + '</div>';
-    }).join(''));
+      return '<div class="ol-li"><div class="ol-tt wrap"><b>' + L(x[3], x[4]) + '</b>' + uiBar(pr / x[1] * 100) + '<small style="margin-top:3px">' + pr + ' / ' + x[1] + '</small></div>' + uiB('questGet', x[0], got ? '✓' : '+' + x[2] + ' 🪙', got ? 'sm ghost' : 'sm', got || pr < x[1]) + '</div>';
+    }).join('')));
   },
   questGet(id) { const Q = q(), x = QUESTS.find(a => a[0] === id); if (Q.claimed[id] || (Q.prog[id] || 0) < x[1]) return; Q.claimed[id] = 1; P.coins += x[2]; save(); ACT.quests(); },
   ach() {
-    let got = 0, all = 0;
-    const rows = ACH.map(a => a[1].map(n => { all++; const ok = P.ach[a[0] + n]; if (ok) got++; return '<div class="li' + (ok ? ' done' : '') + '"><span>' + L(a[2], a[3]) + ': ' + n + '</span><span>' + (ok ? '✓' : Math.min(a[4](), n) + '/' + n) + '</span></div>'; }).join('')).join('');
-    modal(L('Ютуқлар', 'Достижения') + ' · ' + got + '/' + all, rows);
+    const fmt = n => n >= 1000 ? n / 1000 + 'K' : n;
+    modal(L('Ютуқлар', 'Достижения') + ' · ' + achCount(), uiCard(ACH.map(a => {
+      const cur = Math.max(0, a[4]()), next = a[1].find(n => !P.ach[a[0] + n]), goal = next || a[1][a[1].length - 1];
+      return '<div class="ol-li"><div class="ol-tt wrap"><b>' + L(a[2], a[3]) + '</b>' + uiBar(next ? cur / goal * 100 : 100) + '<small style="margin-top:3px">' + (next ? Math.min(cur, goal) + ' / ' + goal : '✓ ' + L('Ҳаммаси бажарилди', 'Всё выполнено')) + '</small></div>' +
+        '<span class="ol-chips tiers">' + a[1].map(n => '<span class="ol-chip' + (P.ach[a[0] + n] ? ' got' : '') + '">' + fmt(n) + '</span>').join('') + '</span></div>';
+    }).join('')));
   },
   top() {
     const d = new Date(), left = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - d.getDate();
-    const rows = [['Bahodir', 52000], ['Zarina', 38500], ['Otabek', 27000], ['Nigora', 16000], ['Rustam', 9000], ['Shahlo', 4200], ['Farrukh', 1500], ['Kamola', 400], [L('Сиз', 'Вы'), P.xp, 1]].sort((a, b) => b[1] - a[1]);
-    modal(L('Шараф тахтаси', 'Доска почёта'), '<p style="margin:0 0 8px;font-size:13px;opacity:.85">' + L('Мавсум ', 'Сезон ') + (d.getMonth() + 1) + '.' + d.getFullYear() + ' · ' + left + L(' кун қолди · рақиблар — ботлар', ' дн. осталось · соперники — боты') + '</p>' +
-      rows.map((r, i) => '<div class="li' + (r[2] ? ' done' : '') + '"><span>' + (i + 1) + '. ' + r[0] + '</span><span>' + r[1] + ' XP</span></div>').join(''));
+    const rows = [['Bahodir', 52000], ['Zarina', 38500], ['Otabek', 27000], ['Nigora', 16000], ['Rustam', 9000], ['Shahlo', 4200], ['Farrukh', 1500], ['Kamola', 400], [myName(), P.xp, 1]].sort((a, b) => b[1] - a[1]);
+    modal(L('Шараф тахтаси', 'Доска почёта'), uiCard(uiHead('👑', L('Мавсум ', 'Сезон ') + (d.getMonth() + 1) + '.' + d.getFullYear(), left + L(' кун қолди · рақиблар — ботлар', ' дн. осталось · соперники — боты')) +
+      rows.map((r, i) => '<div class="ol-li' + (r[2] ? ' me' : '') + '"><span class="ol-ic rk">' + (['🥇', '🥈', '🥉'][i] || i + 1) + '</span><div class="ol-tt"><b>' + r[0] + '</b></div><b class="xp">' + r[1] + ' XP</b></div>').join('')));
   }
 };
 function home() {
-  $('prof').innerHTML = '<i class="ava" style="' + spr('avatars', 3, 2, 5) + '"></i><div><b>' + L('Сиз', 'Вы') + '</b> · ' + rank() + '<br>' + L('Даража ', 'Уровень ') + level() + ' · ' + P.xp + ' XP · 🪙 ' + P.coins + '</div>';
-  const B = [['online', '🌐', L('Онлайн ўйин', 'Онлайн-игра')], ['install', '📲', L('Илова қилиб ўрнатиш', 'Установить как приложение')], ['quick', '⚡', L('Тез ўйин', 'Быстрая игра')], ['duel', '⚔️', L('1 га 1 дуэл', 'Дуэль 1 на 1')], ['setup', '🃏', L('Стол яратиш', 'Создать стол')], ['tables', '📋', L('Столлар', 'Столы')], ['tour', '🏆', L('Турнирлар', 'Турниры')],
-    ['tutor', '🎓', 'Устоз'], ['shop', '🎨', L('Дўкон', 'Магазин')], ['bonus', '🎁', L('Кунлик совға', 'Подарок дня')], ['quests', '✅', L('Вазифалар', 'Задания')], ['ach', '🏅', L('Ютуқлар', 'Достижения')], ['top', '👑', L('Шараф тахтаси', 'Доска почёта')]];
+  const l = level(), base = (l - 1) * (l - 1) * 100, pct = (P.xp - base) / (l * l * 100 - base) * 100;
+  $('prof').innerHTML = '<i class="ava" style="' + spr('avatars', 3, 2, 5) + '"></i><span class="ol-tt"><b>' + myName() + ' · ' + rank() + '</b><small>' + L('Даража ', 'Уровень ') + l + ' · ' + P.xp + ' / ' + l * l * 100 + ' XP</small>' + uiBar(pct) + '</span><span class="coin">🪙 ' + P.coins + '</span>';
+  const Q = q(), qReady = QUESTS.some(x => !Q.claimed[x[0]] && (Q.prog[x[0]] || 0) >= x[1]);
   $('nav').innerHTML = [['navHome', '🃏', L('Ўйин', 'Игра')], ['tour', '🏆', L('Турнир', 'Турниры')], ['online', '👥', L('Дўстлар', 'Друзья')], ['bonus', '🎁', L('Совға', 'Подарки')], ['profile', '👤', L('Профил', 'Профиль')]]
     .map((b, i) => '<button data-a="' + b[0] + '"' + (i ? '' : ' class="on"') + '><span>' + b[1] + '</span>' + b[2] + '</button>').join('');
-  $('home').innerHTML = B.map(b => '<button class="hb" data-a="' + b[0] + '"><span>' + b[1] + '</span>' + b[2] + '</button>').join('');
+  $('home').innerHTML =
+    '<button class="mhero" data-a="online"><span class="ol-ic">🌐</span><span><b>' + L('Онлайн ўйин', 'Онлайн-игра') + '</b><small>' + L('Дўстлар билан ўйнанг ва гаплашинг', 'Играйте и общайтесь с друзьями') + '</small></span></button>' +
+    '<div class="msec">' + L('Ўйин турлари', 'Режимы игры') + '</div><div class="mgrid">' +
+    uiTile('quick', '⚡', L('Тез ўйин', 'Быстрая игра'), L('Ботлар билан дарҳол', 'Сразу с ботами')) + uiTile('duel', '⚔️', L('1 га 1 дуэл', 'Дуэль 1 на 1'), L('Бир рақибга қарши', 'Против одного соперника')) +
+    uiTile('setup', '🃏', L('Стол яратиш', 'Создать стол'), L('Ўз қоидаларингиз билан', 'Со своими правилами')) + uiTile('tables', '📋', L('Столлар', 'Столы'), L('Тикишли тайёр столлар', 'Готовые столы со ставкой')) +
+    uiTile('tour', '🏆', L('Турнирлар', 'Турниры'), L('Катта совғалар', 'Крупные призы')) + uiTile('tutor', '🎓', 'Устоз', L('Ўйинни ўрганиш', 'Научиться играть')) + '</div>' +
+    '<div class="msec">' + L('Совға ва ютуқлар', 'Подарки и достижения') + '</div><div class="mgrid c3">' +
+    uiTile('bonus', '🎁', L('Кунлик совға', 'Подарок дня'), '', P.bonus.last !== today()) + uiTile('quests', '✅', L('Вазифалар', 'Задания'), '', qReady) + uiTile('ach', '🏅', L('Ютуқлар', 'Достижения'), achCount()) +
+    uiTile('shop', '🎨', L('Дўкон', 'Магазин')) + uiTile('top', '👑', L('Шараф тахтаси', 'Доска почёта')) + uiTile('rules', '📖', t('rulesT')) + '</div>' +
+    '<button class="mt mrow" data-a="install"><span class="ol-ic">📲</span><span><b>' + L('Илова қилиб ўрнатиш', 'Установить как приложение') + '</b><small>' + L('Телефон ёки компьютерга', 'На телефон или компьютер') + '</small></span></button>';
 }
 
 /* ---------- init ---------- */
@@ -1205,7 +1309,7 @@ const val = id => ($(id) ? $(id).value : '');
 const roomPass = () => ($('oRoomPass') ? val('oRoomPass') : ON.pass || '');
 const onlRedraw = () => { ON.view = ''; onlView(); };
 function segSync() {   // the menu's own switches follow what was picked in the online window
-  const ids = { n: 'sPl', deck: 'sDeck', hand: 'sHand', speed: 'sSpeed' };
+  const ids = { n: 'sPl', deck: 'sDeck', hand: 'sHand', speed: 'sSpeed', stake: 'sStake' };
   for (const k in ids) [...$(ids[k]).children].forEach(b => b.classList.toggle('on', String(cfg[k]) === (b.dataset.v || b.textContent)));
 }
 Object.assign(ACT, {
@@ -1255,7 +1359,7 @@ Object.assign(ACT, {
 /* ---------- server messages ---------- */
 function fxEl(k) { const el = document.createElement('div'); el.className = 'fx'; el.style.cssText = spr('fx', 2, 2, k); return el; }
 const NET = {
-  me(m) { ON.me = m.login; ON.friends = m.friends; ON.req = m.req; if (m.token) try { localStorage.setItem('akopTok', m.token); } catch (e) {} ON.view = ''; onlView(); if (ON.join) { onlSend({ t: 'join', code: ON.join }); ON.join = ''; } },
+  me(m) { ON.me = m.login; ON.friends = m.friends; ON.req = m.req; if ($('menu').style.display !== 'none') home(); if (m.token) try { localStorage.setItem('akopTok', m.token); } catch (e) {} ON.view = ''; onlView(); if (ON.join) { onlSend({ t: 'join', code: ON.join }); ON.join = ''; } },
   noauth() { try { localStorage.removeItem('akopTok'); } catch (e) {} if (ON.join) onlSend({ t: 'guest' }); else onlView(); },
   err(m) { toast(ERRS[m.m] ? L(ERRS[m.m][0], ERRS[m.m][1]) : m.m); },
   info(m) { toast(ERRS[m.m] ? L(ERRS[m.m][0], ERRS[m.m][1]) : m.m); },
@@ -1421,10 +1525,11 @@ if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) nav
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
 ACT.install = () => {
   if (installEvt) { installEvt.prompt(); installEvt = null; return; }
-  modal(L('Илова қилиб ўрнатиш', 'Установить как приложение'), '<div class="li"><span><b>iPhone / iPad (Safari):</b> ' + L('«Улашиш» тугмаси → «Бош экранга қўшиш».', 'кнопка «Поделиться» → «На экран „Домой“».') + '</span></div>' +
-    '<div class="li"><span><b>Android (Chrome):</b> ' + L('⋮ меню → «Иловани ўрнатиш» ёки «Бош экранга қўшиш».', 'меню ⋮ → «Установить приложение» или «Добавить на главный экран».') + '</span></div>' +
-    '<div class="li"><span><b>' + L('Компьютер', 'Компьютер') + ' (Chrome / Edge):</b> ' + L('манзил қаторидаги «Ўрнатиш» белгиси.', 'значок «Установить» в адресной строке.') + '</span></div>' +
-    (location.protocol === 'https:' || location.hostname === 'localhost' ? '' : '<p style="font-size:13px;opacity:.8">' + L('Ўрнатиш фақат сайт манзили орқали очилганда ишлайди.', 'Установка работает только при открытии по адресу сайта.') + '</p>'));
+  modal(L('Илова қилиб ўрнатиш', 'Установить как приложение'),
+    uiCard(uiHead('🍎', 'iPhone / iPad · Safari', L('«Улашиш» тугмаси → «Бош экранга қўшиш».', 'Кнопка «Поделиться» → «На экран „Домой“».'))) +
+    uiCard(uiHead('🤖', 'Android · Chrome', L('⋮ меню → «Иловани ўрнатиш» ёки «Бош экранга қўшиш».', 'Меню ⋮ → «Установить приложение» или «Добавить на главный экран».'))) +
+    uiCard(uiHead('💻', L('Компьютер', 'Компьютер') + ' · Chrome / Edge', L('Манзил қаторидаги «Ўрнатиш» белгисини босинг.', 'Нажмите значок «Установить» в адресной строке.'))) +
+    (location.protocol === 'https:' || location.hostname === 'localhost' ? '' : '<p class="ol-hint">' + L('Ўрнатиш фақат сайт манзили орқали очилганда ишлайди.', 'Установка работает только при открытии по адресу сайта.') + '</p>'));
 };
 </script>
 <style>
